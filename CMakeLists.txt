@@ -16,6 +16,7 @@ add_library(autosim_core
     core/simulation_engine/simulation_engine.cpp
     core/event_manager/event_manager.cpp
     core/scheduler/scheduler.cpp
+    communication/can/can_frame.cpp
     core/ecu_integration/ecu_integration.cpp
     virtual_ecus/ecu.cpp
     virtual_ecus/ecu_manager/ecu_manager.cpp
@@ -34,6 +35,10 @@ target_include_directories(autosim_core
         ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus
         ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus/ecu_manager
         ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus/bcm
+)
+
+target_include_directories(autosim_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/communication/can
 )
 
 target_compile_options(autosim_core
@@ -109,4 +114,9 @@ add_autosim_test(
 add_autosim_test(
     test_rain_bcm_integration
     tests/integration/test_rain_bcm_integration.cpp
+)
+
+add_autosim_test(
+    test_can_frame
+    tests/unit/test_can_frame.cpp
 )
