@@ -16,9 +16,13 @@ add_library(autosim_core
     core/simulation_engine/simulation_engine.cpp
     core/event_manager/event_manager.cpp
     core/scheduler/scheduler.cpp
+    core/ecu_integration/ecu_integration.cpp
     virtual_ecus/ecu.cpp
     virtual_ecus/ecu_manager/ecu_manager.cpp
     virtual_ecus/bcm/bcm.cpp
+    virtual_ecus/abs/abs_ecu.cpp
+    virtual_ecus/lighting_ecu/lighting_ecu.cpp
+    virtual_ecus/rain_sensor/rain_sensor.cpp
 )
 
 target_include_directories(autosim_core
@@ -26,6 +30,7 @@ target_include_directories(autosim_core
         ${CMAKE_CURRENT_SOURCE_DIR}/core/simulation_engine
         ${CMAKE_CURRENT_SOURCE_DIR}/core/event_manager
         ${CMAKE_CURRENT_SOURCE_DIR}/core/scheduler
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/ecu_integration
         ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus
         ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus/ecu_manager
         ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus/bcm
@@ -79,4 +84,29 @@ add_autosim_test(
 add_autosim_test(
     test_virtual_ecu
     tests/unit/test_virtual_ecu.cpp
+)
+
+add_autosim_test(
+    test_lighting_rain_ecus
+    tests/unit/test_lighting_rain_ecus.cpp
+)
+
+# Include directories for additional virtual ECUs
+target_include_directories(autosim_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus/lighting_ecu
+    ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus/rain_sensor
+)
+
+target_include_directories(autosim_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus/abs
+)
+
+add_autosim_test(
+    test_abs_ecu
+    tests/unit/test_abs_ecu.cpp
+)
+
+add_autosim_test(
+    test_rain_bcm_integration
+    tests/integration/test_rain_bcm_integration.cpp
 )
