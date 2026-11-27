@@ -31,6 +31,11 @@ class DashboardController : public QObject {
     Q_PROPERTY(bool leftIndicatorActive READ leftIndicatorActive NOTIFY dashboardUpdated)
     Q_PROPERTY(bool rightIndicatorActive READ rightIndicatorActive NOTIFY dashboardUpdated)
 
+    Q_PROPERTY(bool lowBeamRequested READ lowBeamRequested NOTIFY dashboardUpdated)
+    Q_PROPERTY(bool leftIndicatorRequested READ leftIndicatorRequested NOTIFY dashboardUpdated)
+    Q_PROPERTY(bool rightIndicatorRequested READ rightIndicatorRequested NOTIFY dashboardUpdated)
+    Q_PROPERTY(bool hazardLightsRequested READ hazardLightsRequested NOTIFY dashboardUpdated)
+
     Q_PROPERTY(bool simulationRunning READ simulationRunning NOTIFY dashboardUpdated)
     Q_PROPERTY(bool simulationPaused READ simulationPaused NOTIFY dashboardUpdated)
     Q_PROPERTY(QString simulationStatus READ simulationStatus NOTIFY dashboardUpdated)
@@ -50,6 +55,11 @@ public:
     bool leftIndicatorActive() const;
     bool rightIndicatorActive() const;
 
+    bool lowBeamRequested() const;
+    bool leftIndicatorRequested() const;
+    bool rightIndicatorRequested() const;
+    bool hazardLightsRequested() const;
+
     bool simulationRunning() const;
     bool simulationPaused() const;
     QString simulationStatus() const;
@@ -58,6 +68,11 @@ public:
     Q_INVOKABLE void pauseSimulation();
     Q_INVOKABLE void resumeSimulation();
     Q_INVOKABLE void resetSimulation();
+
+    Q_INVOKABLE void setLowBeam(bool enabled);
+    Q_INVOKABLE void setLeftIndicator(bool enabled);
+    Q_INVOKABLE void setRightIndicator(bool enabled);
+    Q_INVOKABLE void setHazardLights(bool enabled);
 
 signals:
     void dashboardUpdated();
@@ -86,6 +101,11 @@ private:
     double simulation_time_ = 0.0;
     unsigned long long tick_count_ = 0;
     bool paused_ = false;
+
+    bool low_beam_requested_ = true;
+    bool left_indicator_requested_ = false;
+    bool right_indicator_requested_ = false;
+    bool hazard_lights_requested_ = false;
 };
 
 } // namespace autosim

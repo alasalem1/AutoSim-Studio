@@ -339,6 +339,141 @@ ApplicationWindow {
                 }
             }
 
+            // VEHICLE LIGHTING CONTROLS
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 176
+                radius: 14
+                color: panel
+                border.color: border
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 20
+                    spacing: 14
+
+                    ColumnLayout {
+                        spacing: 4
+
+                        Text {
+                            text: "Vehicle Lighting Controls"
+                            color: navy
+                            font.pixelSize: 15
+                            font.bold: true
+                        }
+
+                        Text {
+                            text: "Control the virtual vehicle lighting system"
+                            color: secondary
+                            font.pixelSize: 11
+                        }
+                    }
+
+                    GridLayout {
+                        Layout.fillWidth: true
+                        columns: width < 850 ? 2 : 4
+                        columnSpacing: 12
+                        rowSpacing: 10
+
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 48
+                            checkable: true
+                            checked: dashboardController.lowBeamRequested
+                            text: checked ? "LOW BEAM  •  ON" : "LOW BEAM  •  OFF"
+                            onClicked: dashboardController.setLowBeam(checked)
+
+                            contentItem: Text {
+                                text: parent.text
+                                color: parent.checked ? "#047857" : "#475569"
+                                font.pixelSize: 11
+                                font.bold: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+
+                            background: Rectangle {
+                                radius: 8
+                                color: parent.checked ? "#dcfce7" : "#f1f5f9"
+                                border.color: parent.checked ? "#059669" : border
+                            }
+                        }
+
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 48
+                            checkable: true
+                            checked: dashboardController.leftIndicatorRequested
+                            text: checked ? "LEFT INDICATOR  •  ON" : "LEFT INDICATOR  •  OFF"
+                            onClicked: dashboardController.setLeftIndicator(checked)
+
+                            contentItem: Text {
+                                text: parent.text
+                                color: parent.checked ? "#047857" : "#475569"
+                                font.pixelSize: 11
+                                font.bold: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+
+                            background: Rectangle {
+                                radius: 8
+                                color: parent.checked ? "#dcfce7" : "#f1f5f9"
+                                border.color: parent.checked ? "#059669" : border
+                            }
+                        }
+
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 48
+                            checkable: true
+                            checked: dashboardController.rightIndicatorRequested
+                            text: checked ? "RIGHT INDICATOR  •  ON" : "RIGHT INDICATOR  •  OFF"
+                            onClicked: dashboardController.setRightIndicator(checked)
+
+                            contentItem: Text {
+                                text: parent.text
+                                color: parent.checked ? "#047857" : "#475569"
+                                font.pixelSize: 11
+                                font.bold: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+
+                            background: Rectangle {
+                                radius: 8
+                                color: parent.checked ? "#dcfce7" : "#f1f5f9"
+                                border.color: parent.checked ? "#059669" : border
+                            }
+                        }
+
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 48
+                            checkable: true
+                            checked: dashboardController.hazardLightsRequested
+                            text: checked ? "HAZARD LIGHTS  •  ON" : "HAZARD LIGHTS  •  OFF"
+                            onClicked: dashboardController.setHazardLights(checked)
+
+                            contentItem: Text {
+                                text: parent.text
+                                color: parent.checked ? "#b45309" : "#475569"
+                                font.pixelSize: 11
+                                font.bold: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+
+                            background: Rectangle {
+                                radius: 8
+                                color: parent.checked ? "#fef3c7" : "#f1f5f9"
+                                border.color: parent.checked ? "#d97706" : border
+                            }
+                        }
+                    }
+                }
+            }
+
             // KPI CARDS
             GridLayout {
                 Layout.fillWidth: true

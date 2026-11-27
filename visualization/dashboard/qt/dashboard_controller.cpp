@@ -78,7 +78,12 @@ void DashboardController::resetSimulation() {
     // Clear all recorded CAN transmissions and statistics.
     monitor_.clear();
 
-    // Restore the initial virtual vehicle inputs.
+    // Restore the initial driver lighting requests.
+    low_beam_requested_ = true;
+    left_indicator_requested_ = false;
+    right_indicator_requested_ = false;
+    hazard_lights_requested_ = false;
+
     vehicle_->setInput("low_beam_request", 1.0);
     vehicle_->setInput("left_indicator_request", 0.0);
     vehicle_->setInput("right_indicator_request", 0.0);
@@ -134,6 +139,7 @@ void DashboardController::configureSimulation() {
     );
 
     vehicle_->setInput("low_beam_request", 1.0);
+    vehicle_->setInput("left_indicator_request", 0.0);
     vehicle_->setInput("right_indicator_request", 0.0);
     vehicle_->setInput("hazard_request", 0.0);
 }
@@ -142,12 +148,31 @@ void DashboardController::advanceSimulation() {
     simulation_time_ += 0.1;
     ++tick_count_;
 
-    // Simulate a periodically blinking left indicator.
-    const bool left_indicator = ((tick_count_ / 10) % 2) == 0;
+    // A 1 Hz flash cycle: 500 ms ON, followed by 500 ms OFF.
+    const bool blink_on = ((tick_count_ - 1) % 10) < 5;
+
+    // Hazard mode takes priority over individual indicators.
+    const bool hazard_active = hazard_lights_requested_ && blink_on;
+    const bool left_active =
+        !hazard_lights_requested_ && left_indicator_requested_ && blink_on;
+    const bool right_active =
+        !hazard_lights_requested_ && right_indicator_requested_ && blink_on;
 
     vehicle_->setInput(
+        "low_beam_request",
+        low_beam_requested_ ? 1.0 : 0.0
+    );
+    vehicle_->setInput(
         "left_indicator_request",
-        left_indicator ? 1.0 : 0.0
+        left_active ? 1.0 : 0.0
+    );
+    vehicle_->setInput(
+        "right_indicator_request",
+        right_active ? 1.0 : 0.0
+    );
+    vehicle_->setInput(
+        "hazard_request",
+        hazard_active ? 1.0 : 0.0
     );
 
     // Process the source ECU, transmit CAN frames, then process
@@ -247,6 +272,58 @@ bool DashboardController::leftIndicatorActive() const {
 
 bool DashboardController::rightIndicatorActive() const {
     return lighting_->output("right_indicator_active") > 0.5;
+}
+
+bool DashboardController::lowBeamRequested() const {
+    return low_beam_requested_;
+}
+
+bool DashboardController::leftIndicatorRequested() const {
+    return left_indicator_requested_;
+}
+
+bool DashboardController::rightIndicatorRequested() const {
+    return right_indicator_requested_;
+}
+
+bool DashboardController::hazardLightsRequested() const {
+    return hazard_lights_requested_;
+}
+
+void DashboardController::setLowBeam(bool enabled) {
+    if (low_beam_requested_ == enabled) {
+        return;
+    }
+
+    low_beam_requested_ = enabled;
+    updateDashboard();
+}
+
+void DashboardController::setLeftIndicator(bool enabled) {
+    if (left_indicator_requested_ == enabled) {
+        return;
+    }
+
+    left_indicator_requested_ = enabled;
+    updateDashboard();
+}
+
+void DashboardController::setRightIndicator(bool enabled) {
+    if (right_indicator_requested_ == enabled) {
+        return;
+    }
+
+    right_indicator_requested_ = enabled;
+    updateDashboard();
+}
+
+void DashboardController::setHazardLights(bool enabled) {
+    if (hazard_lights_requested_ == enabled) {
+        return;
+    }
+
+    hazard_lights_requested_ = enabled;
+    updateDashboard();
 }
 
 } // namespace autosim
