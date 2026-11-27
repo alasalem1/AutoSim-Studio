@@ -17,6 +17,8 @@ add_library(autosim_core
     core/event_manager/event_manager.cpp
     core/scheduler/scheduler.cpp
     communication/can/can_frame.cpp
+    communication/can/can_monitor.cpp
+    visualization/dashboard/can_dashboard.cpp
     communication/can/can_bus.cpp
     communication/can/ecu_can_network.cpp
     core/ecu_integration/ecu_integration.cpp
@@ -27,6 +29,10 @@ add_library(autosim_core
     virtual_ecus/lighting_ecu/lighting_ecu.cpp
     virtual_ecus/rain_sensor/rain_sensor.cpp
     virtual_ecus/vehicle_input_ecu.cpp
+)
+
+target_include_directories(autosim_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/visualization/dashboard
 )
 
 target_include_directories(autosim_core
@@ -137,4 +143,28 @@ add_autosim_test(
 add_autosim_test(
     test_multi_ecu_can_network
     tests/integration/test_multi_ecu_can_network.cpp
+)
+
+add_autosim_test(
+    test_can_monitor
+    tests/unit/test_can_monitor.cpp
+)
+
+add_autosim_test(
+    test_can_monitor_integration
+    tests/integration/test_can_monitor_integration.cpp
+)
+
+add_autosim_test(
+    test_can_dashboard
+    tests/unit/test_can_dashboard.cpp
+)
+
+
+add_executable(can-dashboard-demo
+    visualization/dashboard/can_dashboard_demo.cpp
+)
+
+target_link_libraries(can-dashboard-demo
+    PRIVATE autosim_core
 )

@@ -2,6 +2,7 @@
 #define AUTOSIM_ECU_CAN_NETWORK_HPP
 
 #include "can_bus.hpp"
+#include "can_monitor.hpp"
 #include "ecu_manager.hpp"
 
 #include <cstddef>
@@ -15,7 +16,11 @@ namespace autosim {
 
 class EcuCanNetwork {
 public:
-    EcuCanNetwork(CanBus& bus, EcuManager& manager);
+    EcuCanNetwork(
+        CanBus& bus,
+        EcuManager& manager,
+        CanMonitor* monitor = nullptr
+    );
 
     CanBus::NodeId registerEcu(std::uint32_t ecu_id);
 
@@ -46,6 +51,7 @@ private:
 
     CanBus& bus_;
     EcuManager& manager_;
+    CanMonitor* monitor_;
 
     std::map<std::uint32_t, CanBus::NodeId> nodes_;
     std::vector<SignalRoute> routes_;

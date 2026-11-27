@@ -8,10 +8,12 @@ namespace autosim {
 
 EcuCanNetwork::EcuCanNetwork(
     CanBus& bus,
-    EcuManager& manager
+    EcuManager& manager,
+    CanMonitor* monitor
 )
     : bus_(bus),
-      manager_(manager) {
+      manager_(manager),
+      monitor_(monitor) {
 }
 
 CanBus::NodeId EcuCanNetwork::registerEcu(
@@ -199,6 +201,10 @@ void EcuCanNetwork::process(double timestamp) {
             nodes_.at(route.source_ecu_id),
             frame
         );
+
+        if (monitor_ != nullptr) {
+            monitor_->recordTransmission(frame);
+        }
     }
 
     // Phase 2: deliver received CAN signals to destination ECUs.
