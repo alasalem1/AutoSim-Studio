@@ -1,0 +1,82 @@
+cmake_minimum_required(VERSION 3.20)
+
+project(AutoSimStudio
+    VERSION 1.0.0
+    DESCRIPTION "Virtual Automotive ECU and Vehicle Network Simulation Platform"
+    LANGUAGES CXX
+)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+add_library(autosim_core
+    core/simulation_engine/simulation_engine.cpp
+    core/event_manager/event_manager.cpp
+    core/scheduler/scheduler.cpp
+    virtual_ecus/ecu.cpp
+    virtual_ecus/ecu_manager/ecu_manager.cpp
+    virtual_ecus/bcm/bcm.cpp
+)
+
+target_include_directories(autosim_core
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/simulation_engine
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/event_manager
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/scheduler
+        ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus
+        ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus/ecu_manager
+        ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus/bcm
+)
+
+target_compile_options(autosim_core
+    PRIVATE
+        -Wall
+        -Wextra
+        -Wpedantic
+)
+
+add_executable(autosim-studio
+    core/simulation_engine/main.cpp
+)
+
+target_link_libraries(autosim-studio
+    PRIVATE autosim_core
+)
+
+enable_testing()
+
+function(add_autosim_test test_name test_source)
+    add_executable(${test_name} ${test_source})
+
+    target_link_libraries(${test_name}
+        PRIVATE autosim_core
+    )
+
+    add_test(
+        NAME ${test_name}
+        COMMAND ${test_name}
+    )
+endfunction()
+
+add_autosim_test(
+    test_simulation_engine
+    tests/unit/test_simulation_engine.cpp
+)
+
+add_autosim_test(
+    test_event_manager
+    tests/unit/test_event_manager.cpp
+)
+
+add_autosim_test(
+    test_scheduler
+    tests/unit/test_scheduler.cpp
+)
+
+add_autosim_test(
+    test_virtual_ecu
+    tests/unit/test_virtual_ecu.cpp
+)

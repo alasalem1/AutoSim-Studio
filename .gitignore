@@ -1,0 +1,25 @@
+# Build artifacts
+/build/
+/cmake-build-*/
+
+# Compiled files
+*.o
+*.a
+*.so
+*.so.*
+
+# Debug files
+*.core
+core.*
+
+# IDE
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+
+# Temporary files
+*.log
+*.tmp
