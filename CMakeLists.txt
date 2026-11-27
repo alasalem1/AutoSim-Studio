@@ -170,7 +170,7 @@ target_link_libraries(can-dashboard-demo
 )
 
 # Qt Quick graphical dashboard
-find_package(Qt6 6.2 REQUIRED COMPONENTS Quick Qml)
+find_package(Qt6 6.2 REQUIRED COMPONENTS Quick Qml Quick3D)
 
 set(CMAKE_AUTOMOC ON)
 
@@ -185,6 +185,7 @@ qt_add_qml_module(autosim-gui
     VERSION 1.0
     QML_FILES
         visualization/dashboard/qt/Main.qml
+        visualization/dashboard/qt/Vehicle3D.qml
 )
 
 target_link_libraries(autosim-gui
@@ -192,4 +193,5 @@ target_link_libraries(autosim-gui
         autosim_core
         Qt6::Quick
         Qt6::Qml
+        Qt6::Quick3D
 )

@@ -6,885 +6,652 @@ ApplicationWindow {
     id: window
 
     visible: true
-    width: 1440
-    height: 920
-    minimumWidth: 900
-    minimumHeight: 680
-
-    title: "AutoSim Studio | Automotive Simulation"
-    color: "#f3f6fb"
+    width: 1600
+    height: 980
+    minimumWidth: 1100
+    minimumHeight: 720
+    title: "AutoSim Studio | Automotive Engineering Cockpit"
+    color: "#edf1f7"
 
     property color navy: "#14243b"
-    property color secondary: "#64748b"
+    property color secondary: "#718096"
     property color blue: "#2563eb"
     property color green: "#059669"
-    property color border: "#e5eaf1"
+    property color orange: "#d97706"
+    property color borderColor: "#dfe6ef"
     property color panel: "#ffffff"
+    property color darkPanel: "#17263d"
 
-    ScrollView {
-        id: dashboardScroll
+    component PanelCard: Rectangle {
+        color: panel
+        radius: 12
+        border.color: borderColor
+        border.width: 1
+    }
+
+    component SectionTitle: Text {
+        color: navy
+        font.pixelSize: 13
+        font.bold: true
+    }
+
+    component SmallLabel: Text {
+        color: secondary
+        font.pixelSize: 10
+    }
+
+    ColumnLayout {
         anchors.fill: parent
-        clip: true
-        contentWidth: availableWidth
+        anchors.margins: 18
+        spacing: 13
 
-        ColumnLayout {
-            width: dashboardScroll.availableWidth - 56
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 22
+        // =====================================================
+        // TOP APPLICATION BAR
+        // =====================================================
+        PanelCard {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 70
 
-            // APPLICATION HEADER
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.topMargin: 24
-                Layout.preferredHeight: 90
-                radius: 15
-                color: panel
-                border.color: border
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 20
+                anchors.rightMargin: 20
+                spacing: 14
 
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 25
-                    anchors.rightMargin: 25
-                    spacing: 15
+                Rectangle {
+                    width: 42
+                    height: 42
+                    radius: 10
+                    color: "#e8f0ff"
 
-                    // Custom automotive emblem - no initials
-                    Rectangle {
-                        Layout.preferredWidth: 54
-                        Layout.preferredHeight: 54
-                        radius: 14
-                        color: "#eaf2ff"
+                    Text {
+                        anchors.centerIn: parent
+                        text: "AS"
+                        color: blue
+                        font.pixelSize: 17
+                        font.bold: true
+                    }
+                }
 
-                        Item {
-                            anchors.centerIn: parent
-                            width: 42
-                            height: 34
+                ColumnLayout {
+                    spacing: 2
 
-                            // Car roof
-                            Rectangle {
-                                x: 10
-                                y: 3
-                                width: 23
-                                height: 13
-                                radius: 6
-                                color: blue
-                            }
-
-                            // Windscreen highlight
-                            Rectangle {
-                                x: 14
-                                y: 6
-                                width: 15
-                                height: 6
-                                radius: 3
-                                color: "#bfdbfe"
-                            }
-
-                            // Car body
-                            Rectangle {
-                                x: 3
-                                y: 14
-                                width: 36
-                                height: 12
-                                radius: 5
-                                color: blue
-                            }
-
-                            // Headlights
-                            Rectangle {
-                                x: 4
-                                y: 17
-                                width: 4
-                                height: 4
-                                radius: 2
-                                color: "#ffffff"
-                            }
-
-                            Rectangle {
-                                x: 34
-                                y: 17
-                                width: 4
-                                height: 4
-                                radius: 2
-                                color: "#ffffff"
-                            }
-
-                            // Wheels
-                            Rectangle {
-                                x: 9
-                                y: 23
-                                width: 8
-                                height: 8
-                                radius: 4
-                                color: navy
-                            }
-
-                            Rectangle {
-                                x: 27
-                                y: 23
-                                width: 8
-                                height: 8
-                                radius: 4
-                                color: navy
-                            }
-                        }
+                    Text {
+                        text: "AUTOSIM STUDIO"
+                        color: navy
+                        font.pixelSize: 18
+                        font.bold: true
+                        font.letterSpacing: 1
                     }
 
-                    ColumnLayout {
-                        spacing: 3
+                    SmallLabel {
+                        text: "VIRTUAL AUTOMOTIVE ENGINEERING PLATFORM"
+                    }
+                }
 
-                        Text {
-                            text: "AUTOSIM STUDIO"
-                            color: navy
-                            font.pixelSize: 21
-                            font.bold: true
-                            font.letterSpacing: 1
+                Item { Layout.fillWidth: true }
+
+                Rectangle {
+                    radius: 8
+                    color: "#f1f5f9"
+                    Layout.preferredWidth: 115
+                    Layout.preferredHeight: 34
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "QEMU / HOST"
+                        color: secondary
+                        font.pixelSize: 9
+                        font.bold: true
+                    }
+                }
+
+                Rectangle {
+                    radius: 8
+                    color: dashboardController.simulationRunning
+                           ? "#e8f7ef"
+                           : dashboardController.simulationPaused
+                             ? "#fff7e8" : "#f1f5f9"
+                    Layout.preferredWidth: 145
+                    Layout.preferredHeight: 34
+
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 7
+
+                        Rectangle {
+                            width: 8
+                            height: 8
+                            radius: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: dashboardController.simulationRunning
+                                   ? green
+                                   : dashboardController.simulationPaused
+                                     ? orange : "#94a3b8"
                         }
 
                         Text {
-                            text: "AUTOMOTIVE SIMULATION PLATFORM"
-                            color: secondary
+                            text: dashboardController.simulationStatus
+                            color: dashboardController.simulationRunning
+                                   ? green
+                                   : dashboardController.simulationPaused
+                                     ? orange : secondary
                             font.pixelSize: 10
-                            font.letterSpacing: 1.5
-                        }
-                    }
-
-                    Item {
-                        Layout.fillWidth: true
-                    }
-
-                    Rectangle {
-                        Layout.preferredWidth: 145
-                        Layout.preferredHeight: 36
-                        radius: 18
-                        color: dashboardController.simulationRunning
-                               ? "#e8f7ef"
-                               : dashboardController.simulationPaused
-                                 ? "#fff7ed" : "#f1f5f9"
-                        border.color: dashboardController.simulationRunning
-                                      ? "#c5ead5"
-                                      : dashboardController.simulationPaused
-                                        ? "#fed7aa" : "#e2e8f0"
-
-                        Row {
-                            anchors.centerIn: parent
-                            spacing: 8
-
-                            Rectangle {
-                                width: 8
-                                height: 8
-                                radius: 4
-                                color: dashboardController.simulationRunning
-                                       ? "#059669"
-                                       : dashboardController.simulationPaused
-                                         ? "#d97706" : "#94a3b8"
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-
-                            Text {
-                                text: "SIMULATION " + dashboardController.simulationStatus
-                                color: dashboardController.simulationRunning
-                                       ? "#059669"
-                                       : dashboardController.simulationPaused
-                                         ? "#d97706" : "#64748b"
-                                font.pixelSize: 10
-                                font.bold: true
-                            }
+                            font.bold: true
                         }
                     }
                 }
             }
+        }
 
-            // PAGE INTRODUCTION
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 5
+        // =====================================================
+        // MAIN THREE-COLUMN ENGINEERING COCKPIT
+        // =====================================================
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 13
 
-                Text {
-                    text: "Vehicle Network Overview"
-                    color: navy
-                    font.pixelSize: 25
-                    font.bold: true
-                }
+            // =================================================
+            // LEFT: SIMULATION AND VEHICLE CONTROLS
+            // =================================================
+            PanelCard {
+                Layout.preferredWidth: 250
+                Layout.fillHeight: true
 
-                Text {
-                    text: "Real-time monitoring of virtual ECUs and automotive CAN communication"
-                    color: secondary
-                    font.pixelSize: 12
-                }
-            }
-
-
-            // SIMULATION CONTROL PANEL
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 104
-                radius: 14
-                color: panel
-                border.color: border
-
-                RowLayout {
+                ColumnLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 22
-                    anchors.rightMargin: 22
+                    anchors.margins: 15
                     spacing: 12
 
-                    ColumnLayout {
-                        spacing: 5
-
-                        Text {
-                            text: "Simulation Controls"
-                            color: navy
-                            font.pixelSize: 15
-                            font.bold: true
-                        }
-
-                        Text {
-                            text: "Control the virtual vehicle and CAN network"
-                            color: secondary
-                            font.pixelSize: 11
-                        }
+                    SectionTitle {
+                        text: "SIMULATION CONTROL"
                     }
 
-                    Item {
-                        Layout.fillWidth: true
+                    SmallLabel {
+                        text: "Virtual vehicle execution"
                     }
 
                     Button {
-                        text: "START"
-                        Layout.preferredWidth: 92
-                        Layout.preferredHeight: 42
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 38
+                        text: "START SIMULATION"
                         enabled: !dashboardController.simulationRunning
                                  && !dashboardController.simulationPaused
                         onClicked: dashboardController.startSimulation()
 
                         contentItem: Text {
                             text: parent.text
-                            color: "#ffffff"
-                            font.pixelSize: 11
+                            color: "white"
+                            font.pixelSize: 10
                             font.bold: true
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                         }
 
                         background: Rectangle {
-                            radius: 8
-                            color: parent.enabled ? "#2563eb" : "#cbd5e1"
+                            radius: 7
+                            color: parent.enabled ? blue : "#aab8ca"
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+
+                        Button {
+                            Layout.fillWidth: true
+                            text: "PAUSE"
+                            enabled: dashboardController.simulationRunning
+                            onClicked: dashboardController.pauseSimulation()
+
+                            background: Rectangle {
+                                radius: 6
+                                color: parent.enabled ? "#fff1d6" : "#f1f5f9"
+                                border.color: "#f2d7a2"
+                            }
+
+                            contentItem: Text {
+                                text: parent.text
+                                color: "#a16207"
+                                font.pixelSize: 9
+                                font.bold: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                        }
+
+                        Button {
+                            Layout.fillWidth: true
+                            text: "RESUME"
+                            enabled: dashboardController.simulationPaused
+                            onClicked: dashboardController.resumeSimulation()
+
+                            background: Rectangle {
+                                radius: 6
+                                color: parent.enabled ? "#dcfce7" : "#f1f5f9"
+                                border.color: "#bbebce"
+                            }
+
+                            contentItem: Text {
+                                text: parent.text
+                                color: green
+                                font.pixelSize: 9
+                                font.bold: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
                         }
                     }
 
                     Button {
-                        text: "PAUSE"
-                        Layout.preferredWidth: 92
-                        Layout.preferredHeight: 42
-                        enabled: dashboardController.simulationRunning
-                        onClicked: dashboardController.pauseSimulation()
-
-                        contentItem: Text {
-                            text: parent.text
-                            color: "#ffffff"
-                            font.pixelSize: 11
-                            font.bold: true
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-
-                        background: Rectangle {
-                            radius: 8
-                            color: parent.enabled ? "#d97706" : "#cbd5e1"
-                        }
-                    }
-
-                    Button {
-                        text: "RESUME"
-                        Layout.preferredWidth: 92
-                        Layout.preferredHeight: 42
-                        enabled: dashboardController.simulationPaused
-                        onClicked: dashboardController.resumeSimulation()
-
-                        contentItem: Text {
-                            text: parent.text
-                            color: "#ffffff"
-                            font.pixelSize: 11
-                            font.bold: true
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-
-                        background: Rectangle {
-                            radius: 8
-                            color: parent.enabled ? "#059669" : "#cbd5e1"
-                        }
-                    }
-
-                    Button {
-                        text: "RESET"
-                        Layout.preferredWidth: 92
-                        Layout.preferredHeight: 42
+                        Layout.fillWidth: true
+                        text: "RESET SIMULATION"
                         onClicked: dashboardController.resetSimulation()
 
+                        background: Rectangle {
+                            radius: 6
+                            color: "#f1f5f9"
+                            border.color: borderColor
+                        }
+
                         contentItem: Text {
                             text: parent.text
-                            color: "#ffffff"
-                            font.pixelSize: 11
+                            color: navy
+                            font.pixelSize: 9
                             font.bold: true
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                         }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 1
+                        color: borderColor
+                    }
+
+                    SectionTitle {
+                        text: "VEHICLE LIGHTING"
+                    }
+
+                    SmallLabel {
+                        text: "Driver lighting requests"
+                    }
+
+                    Button {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 40
+                        checkable: true
+                        checked: dashboardController.lowBeamRequested
+                        text: checked ? "LOW BEAM       ON" : "LOW BEAM       OFF"
+                        onClicked: dashboardController.setLowBeam(checked)
 
                         background: Rectangle {
-                            radius: 8
-                            color: "#475569"
+                            radius: 7
+                            color: parent.checked ? "#dcfce7" : "#f6f8fb"
+                            border.color: parent.checked ? "#86d5a9" : borderColor
                         }
-                    }
-                }
-            }
 
-            // VEHICLE LIGHTING CONTROLS
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 176
-                radius: 14
-                color: panel
-                border.color: border
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 20
-                    spacing: 14
-
-                    ColumnLayout {
-                        spacing: 4
-
-                        Text {
-                            text: "Vehicle Lighting Controls"
-                            color: navy
-                            font.pixelSize: 15
+                        contentItem: Text {
+                            text: parent.text
+                            color: parent.checked ? green : secondary
+                            font.pixelSize: 10
                             font.bold: true
-                        }
-
-                        Text {
-                            text: "Control the virtual vehicle lighting system"
-                            color: secondary
-                            font.pixelSize: 11
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
                         }
                     }
 
-                    GridLayout {
+                    Button {
                         Layout.fillWidth: true
-                        columns: width < 850 ? 2 : 4
-                        columnSpacing: 12
-                        rowSpacing: 10
+                        Layout.preferredHeight: 40
+                        checkable: true
+                        checked: dashboardController.leftIndicatorRequested
+                        text: checked ? "LEFT SIGNAL      ON" : "LEFT SIGNAL      OFF"
+                        onClicked: dashboardController.setLeftIndicator(checked)
 
-                        Button {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 48
-                            checkable: true
-                            checked: dashboardController.lowBeamRequested
-                            text: checked ? "LOW BEAM  •  ON" : "LOW BEAM  •  OFF"
-                            onClicked: dashboardController.setLowBeam(checked)
-
-                            contentItem: Text {
-                                text: parent.text
-                                color: parent.checked ? "#047857" : "#475569"
-                                font.pixelSize: 11
-                                font.bold: true
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            background: Rectangle {
-                                radius: 8
-                                color: parent.checked ? "#dcfce7" : "#f1f5f9"
-                                border.color: parent.checked ? "#059669" : border
-                            }
+                        background: Rectangle {
+                            radius: 7
+                            color: parent.checked ? "#fff1d6" : "#f6f8fb"
+                            border.color: parent.checked ? "#f4cd83" : borderColor
                         }
 
-                        Button {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 48
-                            checkable: true
-                            checked: dashboardController.leftIndicatorRequested
-                            text: checked ? "LEFT INDICATOR  •  ON" : "LEFT INDICATOR  •  OFF"
-                            onClicked: dashboardController.setLeftIndicator(checked)
-
-                            contentItem: Text {
-                                text: parent.text
-                                color: parent.checked ? "#047857" : "#475569"
-                                font.pixelSize: 11
-                                font.bold: true
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            background: Rectangle {
-                                radius: 8
-                                color: parent.checked ? "#dcfce7" : "#f1f5f9"
-                                border.color: parent.checked ? "#059669" : border
-                            }
-                        }
-
-                        Button {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 48
-                            checkable: true
-                            checked: dashboardController.rightIndicatorRequested
-                            text: checked ? "RIGHT INDICATOR  •  ON" : "RIGHT INDICATOR  •  OFF"
-                            onClicked: dashboardController.setRightIndicator(checked)
-
-                            contentItem: Text {
-                                text: parent.text
-                                color: parent.checked ? "#047857" : "#475569"
-                                font.pixelSize: 11
-                                font.bold: true
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            background: Rectangle {
-                                radius: 8
-                                color: parent.checked ? "#dcfce7" : "#f1f5f9"
-                                border.color: parent.checked ? "#059669" : border
-                            }
-                        }
-
-                        Button {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 48
-                            checkable: true
-                            checked: dashboardController.hazardLightsRequested
-                            text: checked ? "HAZARD LIGHTS  •  ON" : "HAZARD LIGHTS  •  OFF"
-                            onClicked: dashboardController.setHazardLights(checked)
-
-                            contentItem: Text {
-                                text: parent.text
-                                color: parent.checked ? "#b45309" : "#475569"
-                                font.pixelSize: 11
-                                font.bold: true
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            background: Rectangle {
-                                radius: 8
-                                color: parent.checked ? "#fef3c7" : "#f1f5f9"
-                                border.color: parent.checked ? "#d97706" : border
-                            }
+                        contentItem: Text {
+                            text: parent.text
+                            color: parent.checked ? orange : secondary
+                            font.pixelSize: 10
+                            font.bold: true
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
                         }
                     }
-                }
-            }
 
-            // KPI CARDS
-            GridLayout {
-                Layout.fillWidth: true
-                columns: width < 1050 ? 2 : 4
-                columnSpacing: 15
-                rowSpacing: 15
-
-                Repeater {
-                    model: [
-                        {
-                            label: "REGISTERED ECUs",
-                            value: dashboardController.ecuCount,
-                            unit: "Virtual control units",
-                            accent: "#2563eb",
-                            symbol: "ECU"
-                        },
-                        {
-                            label: "CAN ROUTES",
-                            value: dashboardController.routeCount,
-                            unit: "Configured signal routes",
-                            accent: "#7c3aed",
-                            symbol: "CAN"
-                        },
-                        {
-                            label: "TRANSMITTED FRAMES",
-                            value: dashboardController.totalFrames,
-                            unit: "Messages transmitted",
-                            accent: "#059669",
-                            symbol: "TX"
-                        },
-                        {
-                            label: "SIMULATION TIME",
-                            value: dashboardController.simulationTime,
-                            unit: "Elapsed simulation time",
-                            accent: "#d97706",
-                            symbol: "TIME"
-                        }
-                    ]
-
-                    delegate: Rectangle {
+                    Button {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 145
-                        radius: 14
-                        color: panel
-                        border.color: border
+                        Layout.preferredHeight: 40
+                        checkable: true
+                        checked: dashboardController.rightIndicatorRequested
+                        text: checked ? "RIGHT SIGNAL     ON" : "RIGHT SIGNAL     OFF"
+                        onClicked: dashboardController.setRightIndicator(checked)
 
-                        ColumnLayout {
-                            anchors.fill: parent
-                            anchors.margins: 19
-                            spacing: 9
+                        background: Rectangle {
+                            radius: 7
+                            color: parent.checked ? "#fff1d6" : "#f6f8fb"
+                            border.color: parent.checked ? "#f4cd83" : borderColor
+                        }
 
-                            RowLayout {
-                                Layout.fillWidth: true
+                        contentItem: Text {
+                            text: parent.text
+                            color: parent.checked ? orange : secondary
+                            font.pixelSize: 10
+                            font.bold: true
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
 
-                                Text {
-                                    text: modelData.label
-                                    color: secondary
-                                    font.pixelSize: 10
-                                    font.bold: true
-                                    font.letterSpacing: 0.7
-                                    Layout.fillWidth: true
-                                }
+                    Button {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 40
+                        checkable: true
+                        checked: dashboardController.hazardLightsRequested
+                        text: checked ? "HAZARD LIGHTS   ON" : "HAZARD LIGHTS   OFF"
+                        onClicked: dashboardController.setHazardLights(checked)
 
-                                Rectangle {
-                                    width: 34
-                                    height: 30
-                                    radius: 8
-                                    color: "#f1f5f9"
+                        background: Rectangle {
+                            radius: 7
+                            color: parent.checked ? "#ffedd5" : "#f6f8fb"
+                            border.color: parent.checked ? "#fdba74" : borderColor
+                        }
 
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: modelData.symbol
-                                        color: modelData.accent
-                                        font.pixelSize: 9
-                                        font.bold: true
-                                    }
-                                }
-                            }
+                        contentItem: Text {
+                            text: parent.text
+                            color: parent.checked ? "#c2410c" : secondary
+                            font.pixelSize: 10
+                            font.bold: true
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
 
-                            Text {
-                                text: modelData.value
-                                color: navy
-                                font.pixelSize: 29
-                                font.bold: true
-                            }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 1
+                        color: borderColor
+                    }
 
-                            Text {
-                                text: modelData.unit
-                                color: secondary
-                                font.pixelSize: 10
-                            }
+                    SectionTitle {
+                        text: "VEHICLE SYSTEMS"
+                    }
+
+                    SmallLabel {
+                        text: "Planned simulation controls"
+                    }
+
+                    Repeater {
+                        model: [
+                            "POWERTRAIN",
+                            "BRAKING SYSTEM",
+                            "STEERING SYSTEM",
+                            "DOOR CONTROL",
+                            "WIPER SYSTEM"
+                        ]
+
+                        delegate: RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 7
 
                             Rectangle {
-                                Layout.fillWidth: true
-                                height: 3
-                                radius: 2
-                                color: "#eef2f7"
+                                width: 7
+                                height: 7
+                                radius: 4
+                                color: "#94a3b8"
+                            }
 
-                                Rectangle {
-                                    width: parent.width * 0.42
-                                    height: parent.height
-                                    radius: 2
-                                    color: modelData.accent
-                                }
+                            Text {
+                                text: modelData
+                                color: "#64748b"
+                                font.pixelSize: 9
+                                Layout.fillWidth: true
+                            }
+
+                            Text {
+                                text: "PLANNED"
+                                color: "#94a3b8"
+                                font.pixelSize: 8
+                                font.bold: true
                             }
                         }
+                    }
+
+                    Item { Layout.fillHeight: true }
+
+                    Text {
+                        text: "AUTOSIM STUDIO  /  CONTROL"
+                        color: "#94a3b8"
+                        font.pixelSize: 8
+                        font.letterSpacing: 0.5
                     }
                 }
             }
 
-            // NETWORK AND ECU PANELS
-            GridLayout {
+            // =================================================
+            // CENTER: 3D VEHICLE AND ECU VIEW
+            // =================================================
+            PanelCard {
                 Layout.fillWidth: true
-                columns: width < 1050 ? 1 : 2
-                columnSpacing: 16
-                rowSpacing: 16
-
-                // CAN IDENTIFIER STATISTICS
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 290
-                    radius: 14
-                    color: panel
-                    border.color: border
-
-                    ColumnLayout {
-                        anchors.fill: parent
-                        anchors.margins: 21
-                        spacing: 15
-
-                        ColumnLayout {
-                            spacing: 4
-
-                            Text {
-                                text: "CAN NETWORK"
-                                color: navy
-                                font.pixelSize: 14
-                                font.bold: true
-                            }
-
-                            Text {
-                                text: "Message activity by CAN identifier"
-                                color: secondary
-                                font.pixelSize: 10
-                            }
-                        }
-
-                        Rectangle {
-                            Layout.fillWidth: true
-                            height: 1
-                            color: border
-                        }
-
-                        RowLayout {
-                            Layout.fillWidth: true
-
-                            Text {
-                                text: "IDENTIFIER"
-                                Layout.fillWidth: true
-                                color: secondary
-                                font.pixelSize: 9
-                                font.bold: true
-                            }
-
-                            Text {
-                                text: "FRAMES"
-                                Layout.preferredWidth: 75
-                                color: secondary
-                                font.pixelSize: 9
-                                font.bold: true
-                            }
-
-                            Text {
-                                text: "LAST SEEN"
-                                Layout.preferredWidth: 85
-                                color: secondary
-                                font.pixelSize: 9
-                                font.bold: true
-                            }
-                        }
-
-                        Repeater {
-                            model: dashboardController.identifierStats
-
-                            delegate: RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 8
-
-                                Rectangle {
-                                    Layout.preferredWidth: 70
-                                    Layout.preferredHeight: 27
-                                    radius: 6
-                                    color: "#eff6ff"
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: modelData.canId
-                                        color: blue
-                                        font.family: "monospace"
-                                        font.pixelSize: 11
-                                        font.bold: true
-                                    }
-                                }
-
-                                Item {
-                                    Layout.fillWidth: true
-                                }
-
-                                Text {
-                                    text: modelData.count
-                                    Layout.preferredWidth: 75
-                                    color: navy
-                                    font.pixelSize: 12
-                                    font.bold: true
-                                }
-
-                                Text {
-                                    text: modelData.lastSeen
-                                    Layout.preferredWidth: 85
-                                    color: secondary
-                                    font.pixelSize: 10
-                                }
-                            }
-                        }
-
-                        Item {
-                            Layout.fillHeight: true
-                        }
-                    }
-                }
-
-                // LIGHTING ECU
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 290
-                    radius: 14
-                    color: panel
-                    border.color: border
-
-                    ColumnLayout {
-                        anchors.fill: parent
-                        anchors.margins: 21
-                        spacing: 14
-
-                        RowLayout {
-                            Layout.fillWidth: true
-
-                            ColumnLayout {
-                                spacing: 4
-
-                                Text {
-                                    text: "LIGHTING CONTROL"
-                                    color: navy
-                                    font.pixelSize: 14
-                                    font.bold: true
-                                }
-
-                                Text {
-                                    text: "ECU 02  /  BODY CONTROL NETWORK"
-                                    color: secondary
-                                    font.pixelSize: 9
-                                }
-                            }
-
-                            Item {
-                                Layout.fillWidth: true
-                            }
-
-                            Rectangle {
-                                width: 60
-                                height: 27
-                                radius: 7
-                                color: "#eff6ff"
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: "ECU 02"
-                                    color: blue
-                                    font.pixelSize: 9
-                                    font.bold: true
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            Layout.fillWidth: true
-                            height: 1
-                            color: border
-                        }
-
-                        Repeater {
-                            model: [
-                                {
-                                    name: "Low beam",
-                                    active: dashboardController.lowBeamActive
-                                },
-                                {
-                                    name: "Left indicator",
-                                    active: dashboardController.leftIndicatorActive
-                                },
-                                {
-                                    name: "Right indicator",
-                                    active: dashboardController.rightIndicatorActive
-                                }
-                            ]
-
-                            delegate: Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 48
-                                radius: 9
-                                color: "#f8fafc"
-                                border.color: "#edf1f6"
-
-                                RowLayout {
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 13
-                                    anchors.rightMargin: 13
-
-                                    Text {
-                                        text: modelData.name
-                                        color: navy
-                                        font.pixelSize: 12
-                                        Layout.fillWidth: true
-                                    }
-
-                                    Rectangle {
-                                        Layout.preferredWidth: 78
-                                        Layout.preferredHeight: 26
-                                        radius: 7
-                                        color: modelData.active ? "#dcfce7" : "#eef2f7"
-
-                                        Text {
-                                            anchors.centerIn: parent
-                                            text: modelData.active ? "ACTIVE" : "OFF"
-                                            color: modelData.active ? green : secondary
-                                            font.pixelSize: 9
-                                            font.bold: true
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        Item {
-                            Layout.fillHeight: true
-                        }
-                    }
-                }
-            }
-
-            // LIVE CAN FRAME MONITOR
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 380
-                Layout.bottomMargin: 12
-                radius: 14
-                color: panel
-                border.color: border
+                Layout.fillHeight: true
+                Layout.minimumWidth: 420
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: 21
-                    spacing: 14
+                    anchors.margins: 13
+                    spacing: 9
 
                     RowLayout {
                         Layout.fillWidth: true
 
                         ColumnLayout {
-                            spacing: 4
+                            spacing: 2
+
+                            SectionTitle {
+                                text: "3D VEHICLE ENVIRONMENT"
+                            }
+
+                            SmallLabel {
+                                text: "Interactive virtual vehicle visualization"
+                            }
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        Rectangle {
+                            radius: 6
+                            color: "#e8f7ef"
+                            width: 82
+                            height: 26
 
                             Text {
-                                text: "LIVE CAN FRAME MONITOR"
-                                color: navy
-                                font.pixelSize: 14
+                                anchors.centerIn: parent
+                                text: "3D VIEW"
+                                color: green
+                                font.pixelSize: 9
+                                font.bold: true
+                            }
+                        }
+                    }
+
+                    Vehicle3D {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        lowBeamActive: dashboardController.lowBeamActive
+                        leftIndicatorActive: dashboardController.leftIndicatorActive
+                        rightIndicatorActive: dashboardController.rightIndicatorActive
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 43
+                        radius: 7
+                        color: "#f3f6fa"
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
+                            spacing: 12
+
+                            Text {
+                                text: "CAMERA"
+                                color: secondary
+                                font.pixelSize: 8
                                 font.bold: true
                             }
 
                             Text {
-                                text: "Recent messages transmitted across the virtual vehicle network"
+                                text: "Drag to rotate"
+                                color: navy
+                                font.pixelSize: 9
+                            }
+
+                            Text {
+                                text: "Scroll to zoom"
+                                color: navy
+                                font.pixelSize: 9
+                            }
+
+                            Item { Layout.fillWidth: true }
+
+                            Text {
+                                text: "ECU MARKERS: NEXT MILESTONE"
                                 color: secondary
-                                font.pixelSize: 10
+                                font.pixelSize: 8
+                                font.bold: true
                             }
                         }
+                    }
+                }
+            }
 
-                        Item {
+            // =================================================
+            // RIGHT: NETWORK AND ECU MONITORING
+            // =================================================
+            PanelCard {
+                Layout.preferredWidth: 340
+                Layout.fillHeight: true
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 13
+                    spacing: 10
+
+                    SectionTitle {
+                        text: "NETWORK MONITOR"
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        SmallLabel {
+                            text: "Virtual CAN communication"
                             Layout.fillWidth: true
                         }
 
                         Rectangle {
-                            width: 95
-                            height: 28
-                            radius: 7
-                            color: "#e8f7ef"
+                            width: 65
+                            height: 23
+                            radius: 6
+                            color: dashboardController.simulationRunning
+                                   ? "#dcfce7" : "#f1f5f9"
 
-                            Row {
+                            Text {
                                 anchors.centerIn: parent
-                                spacing: 6
+                                text: dashboardController.simulationRunning
+                                      ? "ACTIVE" : "IDLE"
+                                color: dashboardController.simulationRunning
+                                       ? green : secondary
+                                font.pixelSize: 8
+                                font.bold: true
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 1
+                        color: borderColor
+                    }
+
+                    SectionTitle {
+                        text: "REGISTERED ECUs"
+                    }
+
+                    Repeater {
+                        model: [
+                            {
+                                id: "ECU 02",
+                                name: "Lighting ECU",
+                                detail: "Lighting control"
+                            },
+                            {
+                                id: "ECU 05",
+                                name: "Vehicle Input ECU",
+                                detail: "Driver inputs"
+                            }
+                        ]
+
+                        delegate: Rectangle {
+                            Layout.fillWidth: true
+                            height: 54
+                            radius: 7
+                            color: "#f5f8fc"
+                            border.color: borderColor
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 9
+                                anchors.rightMargin: 9
+                                spacing: 8
 
                                 Rectangle {
-                                    width: 7
-                                    height: 7
-                                    radius: 4
-                                    color: green
-                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 39
+                                    height: 34
+                                    radius: 6
+                                    color: "#e7efff"
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: modelData.id
+                                        color: blue
+                                        font.pixelSize: 8
+                                        font.bold: true
+                                    }
                                 }
 
-                                Text {
-                                    text: "MONITORING"
+                                ColumnLayout {
+                                    spacing: 2
+                                    Layout.fillWidth: true
+
+                                    Text {
+                                        text: modelData.name
+                                        color: navy
+                                        font.pixelSize: 10
+                                        font.bold: true
+                                    }
+
+                                    Text {
+                                        text: modelData.detail
+                                        color: secondary
+                                        font.pixelSize: 8
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 8
+                                    height: 8
+                                    radius: 4
                                     color: green
-                                    font.pixelSize: 9
-                                    font.bold: true
                                 }
                             }
                         }
@@ -893,49 +660,120 @@ ApplicationWindow {
                     Rectangle {
                         Layout.fillWidth: true
                         height: 1
-                        color: border
+                        color: borderColor
+                    }
+
+                    SectionTitle {
+                        text: "CAN IDENTIFIERS"
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        SmallLabel {
+                            text: "CAN ID"
+                            Layout.fillWidth: true
+                        }
+
+                        SmallLabel {
+                            text: "FRAMES"
+                            Layout.preferredWidth: 65
+                        }
+
+                        SmallLabel {
+                            text: "LAST SEEN"
+                            Layout.preferredWidth: 70
+                        }
+                    }
+
+                    ListView {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 135
+                        clip: true
+                        spacing: 4
+                        model: dashboardController.identifierStats
+
+                        delegate: RowLayout {
+                            width: ListView.view.width
+                            height: 27
+                            spacing: 4
+
+                            Text {
+                                text: modelData.canId
+                                color: blue
+                                font.family: "monospace"
+                                font.pixelSize: 9
+                                font.bold: true
+                                Layout.fillWidth: true
+                            }
+
+                            Text {
+                                text: modelData.count
+                                color: navy
+                                font.pixelSize: 9
+                                Layout.preferredWidth: 65
+                            }
+
+                            Text {
+                                text: modelData.lastSeen
+                                color: secondary
+                                font.pixelSize: 8
+                                Layout.preferredWidth: 70
+                            }
+                        }
                     }
 
                     Rectangle {
                         Layout.fillWidth: true
-                        height: 34
-                        radius: 6
-                        color: "#f1f5f9"
+                        height: 1
+                        color: borderColor
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        SectionTitle {
+                            text: "LIVE CAN TRACE"
+                            Layout.fillWidth: true
+                        }
+
+                        SmallLabel {
+                            text: "LATEST FRAMES"
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 25
+                        radius: 5
+                        color: "#eef2f7"
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 11
-                            anchors.rightMargin: 11
+                            anchors.leftMargin: 6
+                            anchors.rightMargin: 6
 
                             Text {
-                                text: "TIMESTAMP"
-                                Layout.preferredWidth: 105
+                                text: "TIME"
+                                Layout.preferredWidth: 48
                                 color: secondary
-                                font.pixelSize: 9
+                                font.pixelSize: 8
                                 font.bold: true
                             }
 
                             Text {
-                                text: "CAN ID"
-                                Layout.preferredWidth: 90
+                                text: "ID"
+                                Layout.preferredWidth: 49
                                 color: secondary
-                                font.pixelSize: 9
+                                font.pixelSize: 8
                                 font.bold: true
                             }
 
                             Text {
-                                text: "DLC"
-                                Layout.preferredWidth: 55
-                                color: secondary
-                                font.pixelSize: 9
-                                font.bold: true
-                            }
-
-                            Text {
-                                text: "DATA BYTES"
+                                text: "DATA"
                                 Layout.fillWidth: true
                                 color: secondary
-                                font.pixelSize: 9
+                                font.pixelSize: 8
                                 font.bold: true
                             }
                         }
@@ -945,68 +783,149 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
-                        spacing: 5
+                        spacing: 3
                         model: dashboardController.recentFrames
 
                         delegate: Rectangle {
                             width: ListView.view.width
-                            height: 34
-                            radius: 6
-                            color: index % 2 === 0 ? "#f8fafc" : "#ffffff"
+                            height: 30
+                            radius: 4
+                            color: index % 2 === 0 ? "#f7f9fc" : "#ffffff"
 
                             RowLayout {
                                 anchors.fill: parent
-                                anchors.leftMargin: 11
-                                anchors.rightMargin: 11
+                                anchors.leftMargin: 6
+                                anchors.rightMargin: 6
+                                spacing: 3
 
                                 Text {
                                     text: modelData.timestamp
-                                    Layout.preferredWidth: 105
+                                    Layout.preferredWidth: 48
                                     color: secondary
-                                    font.pixelSize: 10
                                     font.family: "monospace"
+                                    font.pixelSize: 8
                                 }
 
                                 Text {
                                     text: modelData.canId
-                                    Layout.preferredWidth: 90
+                                    Layout.preferredWidth: 49
                                     color: blue
-                                    font.pixelSize: 11
-                                    font.bold: true
                                     font.family: "monospace"
-                                }
-
-                                Text {
-                                    text: modelData.dlc
-                                    Layout.preferredWidth: 55
-                                    color: navy
-                                    font.pixelSize: 10
+                                    font.pixelSize: 8
+                                    font.bold: true
                                 }
 
                                 Text {
                                     text: modelData.data
                                     Layout.fillWidth: true
                                     color: "#047857"
-                                    font.pixelSize: 10
                                     font.family: "monospace"
+                                    font.pixelSize: 8
                                     elide: Text.ElideRight
                                 }
                             }
                         }
                     }
+
+                    SmallLabel {
+                        text: "Frames displayed from the C++ CAN monitor"
+                        wrapMode: Text.WordWrap
+                        Layout.fillWidth: true
+                    }
                 }
             }
+        }
 
-            // FOOTER
-            Text {
-                Layout.fillWidth: true
-                Layout.bottomMargin: 20
-                text: "AUTOSIM STUDIO  |  VIRTUAL AUTOMOTIVE ECU & NETWORK SIMULATION"
-                color: "#94a3b8"
-                font.pixelSize: 9
-                font.letterSpacing: 1
-                horizontalAlignment: Text.AlignHCenter
+        // =====================================================
+        // BOTTOM: LIVE SIMULATION METRICS
+        // =====================================================
+        GridLayout {
+            Layout.fillWidth: true
+            columns: 4
+            columnSpacing: 10
+            rowSpacing: 8
+
+            Repeater {
+                model: [
+                    {
+                        label: "REGISTERED ECUs",
+                        value: dashboardController.ecuCount,
+                        unit: "Virtual control units",
+                        accent: "#2563eb"
+                    },
+                    {
+                        label: "CAN ROUTES",
+                        value: dashboardController.routeCount,
+                        unit: "Signal routes",
+                        accent: "#7c3aed"
+                    },
+                    {
+                        label: "TRANSMITTED FRAMES",
+                        value: dashboardController.totalFrames,
+                        unit: "CAN messages",
+                        accent: "#059669"
+                    },
+                    {
+                        label: "SIMULATION TIME",
+                        value: dashboardController.simulationTime,
+                        unit: "Elapsed virtual time",
+                        accent: "#d97706"
+                    }
+                ]
+
+                delegate: PanelCard {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 77
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 13
+                        anchors.rightMargin: 13
+                        spacing: 10
+
+                        Rectangle {
+                            width: 4
+                            height: 40
+                            radius: 2
+                            color: modelData.accent
+                        }
+
+                        ColumnLayout {
+                            spacing: 2
+                            Layout.fillWidth: true
+
+                            Text {
+                                text: modelData.label
+                                color: secondary
+                                font.pixelSize: 8
+                                font.bold: true
+                            }
+
+                            Text {
+                                text: modelData.unit
+                                color: secondary
+                                font.pixelSize: 8
+                            }
+                        }
+
+                        Text {
+                            text: modelData.value
+                            color: navy
+                            font.pixelSize: 20
+                            font.bold: true
+                        }
+                    }
+                }
             }
+        }
+
+        Text {
+            Layout.fillWidth: true
+            text: "AUTOSIM STUDIO  |  C++ VIRTUAL ECU SIMULATION  |  QT QUICK 3D"
+            color: "#94a3b8"
+            font.pixelSize: 8
+            font.letterSpacing: 1
+            horizontalAlignment: Text.AlignHCenter
         }
     }
 }
