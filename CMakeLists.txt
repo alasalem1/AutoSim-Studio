@@ -17,6 +17,7 @@ add_library(autosim_core
     core/event_manager/event_manager.cpp
     core/scheduler/scheduler.cpp
     communication/can/can_frame.cpp
+    communication/can/can_bus.cpp
     core/ecu_integration/ecu_integration.cpp
     virtual_ecus/ecu.cpp
     virtual_ecus/ecu_manager/ecu_manager.cpp
@@ -119,4 +120,9 @@ add_autosim_test(
 add_autosim_test(
     test_can_frame
     tests/unit/test_can_frame.cpp
+)
+
+add_autosim_test(
+    test_can_bus
+    tests/unit/test_can_bus.cpp
 )
