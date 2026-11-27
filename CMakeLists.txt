@@ -26,6 +26,7 @@ add_library(autosim_core
     virtual_ecus/abs/abs_ecu.cpp
     virtual_ecus/lighting_ecu/lighting_ecu.cpp
     virtual_ecus/rain_sensor/rain_sensor.cpp
+    virtual_ecus/vehicle_input_ecu.cpp
 )
 
 target_include_directories(autosim_core
@@ -131,4 +132,9 @@ add_autosim_test(
 add_autosim_test(
     test_ecu_can_network
     tests/integration/test_ecu_can_network.cpp
+)
+
+add_autosim_test(
+    test_multi_ecu_can_network
+    tests/integration/test_multi_ecu_can_network.cpp
 )
