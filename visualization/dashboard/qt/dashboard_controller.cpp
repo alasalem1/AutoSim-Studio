@@ -1,0 +1,252 @@
+#include "dashboard_controller.hpp"
+
+#include <QVariantMap>
+
+#include <iomanip>
+#include <sstream>
+
+namespace autosim {
+
+DashboardController::DashboardController(QObject* parent)
+    : QObject(parent) {
+    configureSimulation();
+
+    connect(
+        &timer_,
+        &QTimer::timeout,
+        this,
+        &DashboardController::advanceSimulation
+    );
+
+    // The simulation starts when the user presses START.
+    updateDashboard();
+}
+
+bool DashboardController::simulationRunning() const {
+    return timer_.isActive();
+}
+
+bool DashboardController::simulationPaused() const {
+    return paused_;
+}
+
+QString DashboardController::simulationStatus() const {
+    if (timer_.isActive()) {
+        return "RUNNING";
+    }
+
+    if (paused_) {
+        return "PAUSED";
+    }
+
+    return "STOPPED";
+}
+
+void DashboardController::startSimulation() {
+    if (timer_.isActive()) {
+        return;
+    }
+
+    paused_ = false;
+    timer_.start(100);
+    emit dashboardUpdated();
+}
+
+void DashboardController::pauseSimulation() {
+    if (!timer_.isActive()) {
+        return;
+    }
+
+    timer_.stop();
+    paused_ = true;
+    emit dashboardUpdated();
+}
+
+void DashboardController::resumeSimulation() {
+    if (paused_) {
+        startSimulation();
+    }
+}
+
+void DashboardController::resetSimulation() {
+    timer_.stop();
+    paused_ = false;
+
+    simulation_time_ = 0.0;
+    tick_count_ = 0;
+
+    // Clear all recorded CAN transmissions and statistics.
+    monitor_.clear();
+
+    // Restore the initial virtual vehicle inputs.
+    vehicle_->setInput("low_beam_request", 1.0);
+    vehicle_->setInput("left_indicator_request", 0.0);
+    vehicle_->setInput("right_indicator_request", 0.0);
+    vehicle_->setInput("hazard_request", 0.0);
+
+    updateDashboard();
+}
+
+void DashboardController::configureSimulation() {
+    auto vehicle = std::make_unique<VehicleInputECU>(events_);
+    vehicle_ = vehicle.get();
+
+    auto lighting = std::make_unique<LightingECU>(events_);
+    lighting_ = lighting.get();
+
+    manager_.registerEcu(std::move(vehicle));
+    manager_.registerEcu(std::move(lighting));
+
+    vehicle_->start(0.0);
+    lighting_->start(0.0);
+
+    network_ = std::make_unique<EcuCanNetwork>(
+        bus_,
+        manager_,
+        &monitor_
+    );
+
+    network_->registerEcu(5);
+    network_->registerEcu(2);
+
+    network_->addSignalRoute(
+        5, 2, 0x210,
+        "low_beam_request",
+        "low_beam_request"
+    );
+
+    network_->addSignalRoute(
+        5, 2, 0x211,
+        "left_indicator_request",
+        "left_indicator_request"
+    );
+
+    network_->addSignalRoute(
+        5, 2, 0x212,
+        "right_indicator_request",
+        "right_indicator_request"
+    );
+
+    network_->addSignalRoute(
+        5, 2, 0x213,
+        "hazard_request",
+        "hazard_request"
+    );
+
+    vehicle_->setInput("low_beam_request", 1.0);
+    vehicle_->setInput("right_indicator_request", 0.0);
+    vehicle_->setInput("hazard_request", 0.0);
+}
+
+void DashboardController::advanceSimulation() {
+    simulation_time_ += 0.1;
+    ++tick_count_;
+
+    // Simulate a periodically blinking left indicator.
+    const bool left_indicator = ((tick_count_ / 10) % 2) == 0;
+
+    vehicle_->setInput(
+        "left_indicator_request",
+        left_indicator ? 1.0 : 0.0
+    );
+
+    // Process the source ECU, transmit CAN frames, then process
+    // the receiving Lighting ECU.
+    vehicle_->process(simulation_time_);
+    network_->process(simulation_time_);
+    lighting_->process(simulation_time_);
+
+    updateDashboard();
+}
+
+void DashboardController::updateDashboard() {
+    snapshot_ = dashboard_.snapshot(monitor_, 12);
+    emit dashboardUpdated();
+}
+
+int DashboardController::ecuCount() const {
+    return static_cast<int>(manager_.count());
+}
+
+int DashboardController::routeCount() const {
+    return static_cast<int>(network_->routeCount());
+}
+
+qulonglong DashboardController::totalFrames() const {
+    return static_cast<qulonglong>(snapshot_.total_transmitted);
+}
+
+QString DashboardController::simulationTime() const {
+    return QString("%1 s").arg(simulation_time_, 0, 'f', 1);
+}
+
+QVariantList DashboardController::identifierStats() const {
+    QVariantList result;
+
+    for (const auto& entry : snapshot_.identifiers) {
+        std::ostringstream id;
+        id << "0x"
+           << std::uppercase << std::hex
+           << std::setw(3) << std::setfill('0')
+           << entry.identifier;
+
+        QVariantMap item;
+        item["canId"] = QString::fromStdString(id.str());
+        item["count"] = static_cast<qulonglong>(entry.transmitted);
+        item["lastSeen"] =
+            QString("%1 s").arg(entry.last_timestamp, 0, 'f', 1);
+
+        result.append(item);
+    }
+
+    return result;
+}
+
+QVariantList DashboardController::recentFrames() const {
+    QVariantList result;
+
+    for (const auto& frame : snapshot_.recent_frames) {
+        std::ostringstream id;
+        id << "0x"
+           << std::uppercase << std::hex
+           << std::setw(3) << std::setfill('0')
+           << frame.identifier;
+
+        std::ostringstream data;
+
+        for (std::size_t i = 0; i < frame.dlc; ++i) {
+            if (i != 0) {
+                data << " ";
+            }
+
+            data << std::uppercase << std::hex
+                 << std::setw(2) << std::setfill('0')
+                 << static_cast<unsigned int>(frame.data[i]);
+        }
+
+        QVariantMap item;
+        item["canId"] = QString::fromStdString(id.str());
+        item["dlc"] = static_cast<int>(frame.dlc);
+        item["timestamp"] =
+            QString("%1 s").arg(frame.timestamp, 0, 'f', 1);
+        item["data"] = QString::fromStdString(data.str());
+
+        result.append(item);
+    }
+
+    return result;
+}
+
+bool DashboardController::lowBeamActive() const {
+    return lighting_->output("low_beam_active") > 0.5;
+}
+
+bool DashboardController::leftIndicatorActive() const {
+    return lighting_->output("left_indicator_active") > 0.5;
+}
+
+bool DashboardController::rightIndicatorActive() const {
+    return lighting_->output("right_indicator_active") > 0.5;
+}
+
+} // namespace autosim

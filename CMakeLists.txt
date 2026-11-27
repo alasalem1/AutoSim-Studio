@@ -168,3 +168,28 @@ add_executable(can-dashboard-demo
 target_link_libraries(can-dashboard-demo
     PRIVATE autosim_core
 )
+
+# Qt Quick graphical dashboard
+find_package(Qt6 6.2 REQUIRED COMPONENTS Quick Qml)
+
+set(CMAKE_AUTOMOC ON)
+
+qt_add_executable(autosim-gui
+    visualization/dashboard/qt/main.cpp
+    visualization/dashboard/qt/dashboard_controller.cpp
+    visualization/dashboard/qt/dashboard_controller.hpp
+)
+
+qt_add_qml_module(autosim-gui
+    URI AutoSim.Gui
+    VERSION 1.0
+    QML_FILES
+        visualization/dashboard/qt/Main.qml
+)
+
+target_link_libraries(autosim-gui
+    PRIVATE
+        autosim_core
+        Qt6::Quick
+        Qt6::Qml
+)
