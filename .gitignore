@@ -23,3 +23,13 @@ __pycache__/
 # Temporary files
 *.log
 *.tmp
+
+# Local backups and experiments
+*.bak
+*.bak[0-9]*
+*.backup
+*-backup
+*.before-*
+*.pre-cockpit
+assets/vehicles/executive-sedan*.glb
+assets/vehicles/interior-texture-inspection/
