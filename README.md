@@ -1,5 +1,7 @@
 # AutoSim Studio
 
+![AutoSim Studio demo](docs/images/demo.gif)
+
 Virtual Automotive ECU & Vehicle Network Simulation Platform.
 
 ## Project Overview
