@@ -101,6 +101,18 @@ double VirtualECU::output(const std::string& signal) const
     return it == outputs_.end() ? 0.0 : it->second;
 }
 
+const std::unordered_map<std::string, double>&
+VirtualECU::inputs() const noexcept
+{
+    return inputs_;
+}
+
+const std::unordered_map<std::string, double>&
+VirtualECU::outputs() const noexcept
+{
+    return outputs_;
+}
+
 void VirtualECU::setOutput(
     const std::string& signal,
     double value,

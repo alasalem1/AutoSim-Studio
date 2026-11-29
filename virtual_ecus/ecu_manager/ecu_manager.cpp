@@ -54,4 +54,10 @@ std::size_t EcuManager::count() const noexcept
     return ecus_.size();
 }
 
+const std::map<std::uint32_t, std::unique_ptr<VirtualECU>>&
+EcuManager::all() const noexcept
+{
+    return ecus_;
+}
+
 } // namespace autosim

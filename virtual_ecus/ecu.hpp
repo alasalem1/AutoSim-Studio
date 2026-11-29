@@ -39,6 +39,8 @@ public:
 
     double input(const std::string& signal) const;
     double output(const std::string& signal) const;
+    const std::unordered_map<std::string, double>& inputs() const noexcept;
+    const std::unordered_map<std::string, double>& outputs() const noexcept;
 
     std::uint32_t id() const noexcept;
     const std::string& name() const noexcept;

@@ -485,9 +485,17 @@ ApplicationWindow {
                     Vehicle3D {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
+
                         lowBeamActive: dashboardController.lowBeamActive
                         leftIndicatorActive: dashboardController.leftIndicatorActive
                         rightIndicatorActive: dashboardController.rightIndicatorActive
+
+                        selectedEcuId: dashboardController.selectedEcuId
+                        canActive: dashboardController.totalFrames > 0
+
+                        onEcuSelected: function(id) {
+                            dashboardController.selectEcu(id)
+                        }
                     }
 
                     Rectangle {
@@ -587,42 +595,37 @@ ApplicationWindow {
                         text: "REGISTERED ECUs"
                     }
 
-                    Repeater {
-                        model: [
-                            {
-                                id: "ECU 02",
-                                name: "Lighting ECU",
-                                detail: "Lighting control"
-                            },
-                            {
-                                id: "ECU 05",
-                                name: "Vehicle Input ECU",
-                                detail: "Driver inputs"
-                            }
-                        ]
+                    ListView {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 112
+                        clip: true
+                        spacing: 5
+                        model: dashboardController.ecuInventory
 
                         delegate: Rectangle {
-                            Layout.fillWidth: true
-                            height: 54
+                            width: ListView.view.width
+                            height: 48
                             radius: 7
-                            color: "#f5f8fc"
-                            border.color: borderColor
+                            color: dashboardController.selectedEcuId === modelData.id
+                                   ? "#eaf1ff" : "#f5f8fc"
+                            border.color: dashboardController.selectedEcuId === modelData.id
+                                          ? blue : borderColor
 
                             RowLayout {
                                 anchors.fill: parent
-                                anchors.leftMargin: 9
-                                anchors.rightMargin: 9
+                                anchors.leftMargin: 8
+                                anchors.rightMargin: 8
                                 spacing: 8
 
                                 Rectangle {
-                                    width: 39
-                                    height: 34
-                                    radius: 6
-                                    color: "#e7efff"
+                                    width: 43
+                                    height: 31
+                                    radius: 5
+                                    color: "#e1eaff"
 
                                     Text {
                                         anchors.centerIn: parent
-                                        text: modelData.id
+                                        text: modelData.idLabel
                                         color: blue
                                         font.pixelSize: 8
                                         font.bold: true
@@ -636,22 +639,161 @@ ApplicationWindow {
                                     Text {
                                         text: modelData.name
                                         color: navy
-                                        font.pixelSize: 10
+                                        font.pixelSize: 9
                                         font.bold: true
+                                        elide: Text.ElideRight
+                                        Layout.fillWidth: true
                                     }
 
                                     Text {
-                                        text: modelData.detail
+                                        text: modelData.type
                                         color: secondary
-                                        font.pixelSize: 8
+                                        font.pixelSize: 7
+                                        elide: Text.ElideRight
+                                        Layout.fillWidth: true
                                     }
                                 }
 
-                                Rectangle {
-                                    width: 8
-                                    height: 8
-                                    radius: 4
-                                    color: green
+                                Text {
+                                    text: modelData.state
+                                    color: modelData.state === "ONLINE" ? green
+                                           : modelData.state === "FAULT" ? "#dc2626"
+                                           : secondary
+                                    font.pixelSize: 7
+                                    font.bold: true
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: dashboardController.selectEcu(modelData.id)
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 230
+                        radius: 8
+                        color: "#f7f9fc"
+                        border.color: borderColor
+                        clip: true
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 9
+                            spacing: 6
+
+                            RowLayout {
+                                Layout.fillWidth: true
+
+                                SectionTitle {
+                                    text: "ECU IDENTITY"
+                                    Layout.fillWidth: true
+                                }
+
+                                Text {
+                                    text: dashboardController.selectedEcuDetails.available
+                                          ? "SELECTED" : "NOT AVAILABLE"
+                                    color: blue
+                                    font.pixelSize: 7
+                                    font.bold: true
+                                }
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: dashboardController.selectedEcuDetails.available
+                                      ? dashboardController.selectedEcuDetails.name
+                                      : "Select a registered ECU"
+                                color: navy
+                                font.pixelSize: 12
+                                font.bold: true
+                                elide: Text.ElideRight
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: dashboardController.selectedEcuDetails.available
+                                      ? "ID: " + dashboardController.selectedEcuDetails.id
+                                        + "   |   " + dashboardController.selectedEcuDetails.type
+                                      : "No ECU selected"
+                                color: secondary
+                                font.pixelSize: 8
+                                wrapMode: Text.WordWrap
+                            }
+
+                            Rectangle {
+                                Layout.fillWidth: true
+                                height: 1
+                                color: borderColor
+                            }
+
+                            Text {
+                                text: "INPUT SIGNALS"
+                                color: secondary
+                                font.pixelSize: 8
+                                font.bold: true
+                            }
+
+                            ListView {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 55
+                                clip: true
+                                model: dashboardController.selectedEcuDetails.inputs || []
+
+                                delegate: RowLayout {
+                                    width: ListView.view.width
+                                    height: 17
+
+                                    Text {
+                                        text: modelData.name
+                                        color: navy
+                                        font.pixelSize: 8
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                    }
+
+                                    Text {
+                                        text: Number(modelData.value).toFixed(2)
+                                        color: blue
+                                        font.family: "monospace"
+                                        font.pixelSize: 8
+                                    }
+                                }
+                            }
+
+                            Text {
+                                text: "OUTPUT SIGNALS"
+                                color: secondary
+                                font.pixelSize: 8
+                                font.bold: true
+                            }
+
+                            ListView {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                clip: true
+                                model: dashboardController.selectedEcuDetails.outputs || []
+
+                                delegate: RowLayout {
+                                    width: ListView.view.width
+                                    height: 17
+
+                                    Text {
+                                        text: modelData.name
+                                        color: navy
+                                        font.pixelSize: 8
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                    }
+
+                                    Text {
+                                        text: Number(modelData.value).toFixed(2)
+                                        color: green
+                                        font.family: "monospace"
+                                        font.pixelSize: 8
+                                    }
                                 }
                             }
                         }

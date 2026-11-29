@@ -27,6 +27,9 @@ class DashboardController : public QObject {
     Q_PROPERTY(QString simulationTime READ simulationTime NOTIFY dashboardUpdated)
     Q_PROPERTY(QVariantList identifierStats READ identifierStats NOTIFY dashboardUpdated)
     Q_PROPERTY(QVariantList recentFrames READ recentFrames NOTIFY dashboardUpdated)
+    Q_PROPERTY(QVariantList ecuInventory READ ecuInventory NOTIFY dashboardUpdated)
+    Q_PROPERTY(QVariantMap selectedEcuDetails READ selectedEcuDetails NOTIFY dashboardUpdated)
+    Q_PROPERTY(int selectedEcuId READ selectedEcuId NOTIFY dashboardUpdated)
     Q_PROPERTY(bool lowBeamActive READ lowBeamActive NOTIFY dashboardUpdated)
     Q_PROPERTY(bool leftIndicatorActive READ leftIndicatorActive NOTIFY dashboardUpdated)
     Q_PROPERTY(bool rightIndicatorActive READ rightIndicatorActive NOTIFY dashboardUpdated)
@@ -50,6 +53,9 @@ public:
 
     QVariantList identifierStats() const;
     QVariantList recentFrames() const;
+    QVariantList ecuInventory() const;
+    QVariantMap selectedEcuDetails() const;
+    int selectedEcuId() const;
 
     bool lowBeamActive() const;
     bool leftIndicatorActive() const;
@@ -73,6 +79,7 @@ public:
     Q_INVOKABLE void setLeftIndicator(bool enabled);
     Q_INVOKABLE void setRightIndicator(bool enabled);
     Q_INVOKABLE void setHazardLights(bool enabled);
+    Q_INVOKABLE void selectEcu(int id);
 
 signals:
     void dashboardUpdated();
@@ -106,6 +113,7 @@ private:
     bool left_indicator_requested_ = false;
     bool right_indicator_requested_ = false;
     bool hazard_lights_requested_ = false;
+    int selected_ecu_id_ = 2;
 };
 
 } // namespace autosim

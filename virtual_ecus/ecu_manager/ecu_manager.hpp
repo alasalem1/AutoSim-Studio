@@ -21,6 +21,8 @@ public:
 
     std::size_t count() const noexcept;
 
+    const std::map<std::uint32_t, std::unique_ptr<VirtualECU>>& all() const noexcept;
+
 private:
     std::map<
         std::uint32_t,

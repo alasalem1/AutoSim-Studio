@@ -197,6 +197,107 @@ int DashboardController::routeCount() const {
     return static_cast<int>(network_->routeCount());
 }
 
+QVariantList DashboardController::ecuInventory() const {
+    QVariantList result;
+
+    for (const auto& entry : manager_.all()) {
+        const VirtualECU& ecu = *entry.second;
+
+        QString state;
+        switch (ecu.state()) {
+        case EcuState::Online:
+            state = "ONLINE";
+            break;
+        case EcuState::Offline:
+            state = "OFFLINE";
+            break;
+        case EcuState::Fault:
+            state = "FAULT";
+            break;
+        }
+
+        QVariantMap item;
+        item["id"] = static_cast<int>(ecu.id());
+        item["idLabel"] = QString("ECU %1").arg(ecu.id(), 2, 10, QChar('0'));
+        item["name"] = QString::fromStdString(ecu.name());
+        item["type"] = QString::fromStdString(ecu.type());
+        item["state"] = state;
+
+        result.append(item);
+    }
+
+    return result;
+}
+
+QVariantMap DashboardController::selectedEcuDetails() const {
+    QVariantMap details;
+
+    const VirtualECU* ecu =
+        manager_.find(static_cast<std::uint32_t>(selected_ecu_id_));
+
+    if (!ecu) {
+        details["available"] = false;
+        return details;
+    }
+
+    QString state;
+    switch (ecu->state()) {
+    case EcuState::Online:
+        state = "ONLINE";
+        break;
+    case EcuState::Offline:
+        state = "OFFLINE";
+        break;
+    case EcuState::Fault:
+        state = "FAULT";
+        break;
+    }
+
+    details["available"] = true;
+    details["id"] = static_cast<int>(ecu->id());
+    details["name"] = QString::fromStdString(ecu->name());
+    details["type"] = QString::fromStdString(ecu->type());
+    details["state"] = state;
+
+    QVariantList inputs;
+    for (const auto& signal : ecu->inputs()) {
+        QVariantMap item;
+        item["name"] = QString::fromStdString(signal.first);
+        item["value"] = signal.second;
+        inputs.append(item);
+    }
+
+    QVariantList outputs;
+    for (const auto& signal : ecu->outputs()) {
+        QVariantMap item;
+        item["name"] = QString::fromStdString(signal.first);
+        item["value"] = signal.second;
+        outputs.append(item);
+    }
+
+    details["inputs"] = inputs;
+    details["outputs"] = outputs;
+
+    return details;
+}
+
+int DashboardController::selectedEcuId() const {
+    return selected_ecu_id_;
+}
+
+void DashboardController::selectEcu(int id) {
+    if (!manager_.find(static_cast<std::uint32_t>(id))) {
+        return;
+    }
+
+    if (selected_ecu_id_ == id) {
+        return;
+    }
+
+    selected_ecu_id_ = id;
+    emit dashboardUpdated();
+}
+
 qulonglong DashboardController::totalFrames() const {
     return static_cast<qulonglong>(snapshot_.total_transmitted);
 }
