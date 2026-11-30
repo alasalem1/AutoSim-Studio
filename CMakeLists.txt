@@ -26,6 +26,7 @@ add_library(autosim_core
     virtual_ecus/ecu_manager/ecu_manager.cpp
     virtual_ecus/bcm/bcm.cpp
     virtual_ecus/abs/abs_ecu.cpp
+    virtual_ecus/engine/engine_control_module.cpp
     virtual_ecus/lighting_ecu/lighting_ecu.cpp
     virtual_ecus/rain_sensor/rain_sensor.cpp
     virtual_ecus/vehicle_input_ecu.cpp
@@ -115,9 +116,18 @@ target_include_directories(autosim_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus/abs
 )
 
+target_include_directories(autosim_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus/engine
+)
+
 add_autosim_test(
     test_abs_ecu
     tests/unit/test_abs_ecu.cpp
+)
+
+add_autosim_test(
+    test_engine_control_module
+    tests/unit/test_engine_control_module.cpp
 )
 
 add_autosim_test(
@@ -209,3 +219,8 @@ target_compile_definitions(autosim-gui PRIVATE
 )
 
 endif()
+
+add_autosim_test(
+    test_engine_can_integration
+    tests/integration/test_engine_can_integration.cpp
+)

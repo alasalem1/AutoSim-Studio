@@ -593,13 +593,171 @@ ApplicationWindow {
                         text: "VEHICLE SYSTEMS"
                     }
 
+                    SectionTitle {
+                        text: "ENGINE CONTROL MODULE"
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        SmallLabel { text: "ENGINE STATUS" }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: dashboardController.engineFault ? "OVERHEAT"
+                                  : dashboardController.engineRunning ? "RUNNING"
+                                  : "STOPPED"
+                            color: dashboardController.engineFault ? "#dc2626"
+                                  : dashboardController.engineRunning ? green
+                                  : secondary
+                            font.pixelSize: 9
+                            font.bold: true
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 7
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            height: 48
+                            radius: 7
+                            color: "#f6f8fb"
+                            border.color: borderColor
+
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 3
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: Math.round(dashboardController.engineRpm).toLocaleString()
+                                    color: navy
+                                    font.pixelSize: 16
+                                    font.bold: true
+                                }
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: "ENGINE RPM"
+                                    color: secondary
+                                    font.pixelSize: 8
+                                    font.bold: true
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            height: 48
+                            radius: 7
+                            color: "#f6f8fb"
+                            border.color: borderColor
+
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 3
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: dashboardController.engineTemperatureC.toFixed(1) + " °C"
+                                    color: dashboardController.engineFault ? "#dc2626" : navy
+                                    font.pixelSize: 16
+                                    font.bold: true
+                                }
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: "ENGINE TEMP"
+                                    color: secondary
+                                    font.pixelSize: 8
+                                    font.bold: true
+                                }
+                            }
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        SmallLabel { text: "THROTTLE POSITION" }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: Math.round(dashboardController.throttlePosition) + " %"
+                            color: navy
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                    }
+
+                    Button {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 36
+                        checkable: true
+                        checked: dashboardController.engineIgnitionRequested
+                        text: checked ? "ENGINE IGNITION: ON"
+                                      : "START ENGINE"
+
+                        onClicked: dashboardController.setEngineIgnition(checked)
+
+                        background: Rectangle {
+                            radius: 7
+                            color: parent.checked ? "#e8f7ef" : "#f6f8fb"
+                            border.color: parent.checked ? "#bbebce" : borderColor
+                        }
+
+                        contentItem: Text {
+                            text: parent.text
+                            color: parent.checked ? green : secondary
+                            font.pixelSize: 9
+                            font.bold: true
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        SmallLabel { text: "ACCELERATOR PEDAL" }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: Math.round(dashboardController.acceleratorPedal) + " %"
+                            color: navy
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                    }
+
+                    Slider {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 20
+                        from: 0
+                        to: 100
+                        stepSize: 1
+                        value: dashboardController.acceleratorPedal
+                        enabled: dashboardController.engineIgnitionRequested
+                        onMoved: dashboardController.setAcceleratorPedal(value)
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 1
+                        color: borderColor
+                    }
+
                     SmallLabel {
-                        text: "Planned simulation controls"
+                        text: "ADDITIONAL VEHICLE SYSTEMS"
                     }
 
                     Repeater {
                         model: [
-                            "POWERTRAIN",
                             "STEERING SYSTEM",
                             "DOOR CONTROL"
                         ]

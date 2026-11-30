@@ -100,11 +100,16 @@ void DashboardController::resetSimulation() {
 
     brake_pressure_ = 0.0;
     wheel_lock_simulation_ = false;
+    engine_ignition_requested_ = false;
+    accelerator_pedal_ = 0.0;
     vehicle_->setInput("wheel_speed_fl", 80.0);
     vehicle_->setInput("wheel_speed_fr", 80.0);
     vehicle_->setInput("wheel_speed_rl", 80.0);
     vehicle_->setInput("wheel_speed_rr", 80.0);
     vehicle_->setInput("brake_pressure", brake_pressure_);
+    vehicle_->setInput("ignition_request", 0.0);
+    vehicle_->setInput("accelerator_pedal", 0.0);
+    engine_->reset(simulation_time_);
 
     updateDashboard();
 }
@@ -125,17 +130,22 @@ void DashboardController::configureSimulation() {
     auto abs = std::make_unique<ABSECU>(events_);
     abs_ = abs.get();
 
+    auto engine = std::make_unique<EngineControlModule>(events_);
+    engine_ = engine.get();
+
     manager_.registerEcu(std::move(vehicle));
     manager_.registerEcu(std::move(lighting));
     manager_.registerEcu(std::move(rain_sensor));
     manager_.registerEcu(std::move(bcm));
     manager_.registerEcu(std::move(abs));
+    manager_.registerEcu(std::move(engine));
 
     vehicle_->start(0.0);
     lighting_->start(0.0);
     rain_sensor_->start(0.0);
     bcm_->start(0.0);
     abs_->start(0.0);
+    engine_->start(0.0);
 
     network_ = std::make_unique<EcuCanNetwork>(
         bus_,
@@ -148,6 +158,7 @@ void DashboardController::configureSimulation() {
     network_->registerEcu(3);
     network_->registerEcu(1);
     network_->registerEcu(4);
+    network_->registerEcu(6);
 
     // Vehicle Input ECU -> ABS ECU over CAN.
     network_->addSignalRoute(5, 4, 0x200, "wheel_speed_fl", "wheel_speed_fl");
@@ -155,6 +166,18 @@ void DashboardController::configureSimulation() {
     network_->addSignalRoute(5, 4, 0x202, "wheel_speed_rl", "wheel_speed_rl");
     network_->addSignalRoute(5, 4, 0x203, "wheel_speed_rr", "wheel_speed_rr");
     network_->addSignalRoute(5, 4, 0x204, "brake_pressure", "brake_pressure");
+
+    // Vehicle Input ECU -> Engine Control Module over CAN.
+    network_->addSignalRoute(
+        5, 6, 0x220,
+        "ignition_request",
+        "ignition_request"
+    );
+    network_->addSignalRoute(
+        5, 6, 0x221,
+        "accelerator_pedal",
+        "accelerator_pedal"
+    );
 
     network_->addSignalRoute(
         5, 2, 0x210,
@@ -197,6 +220,10 @@ void DashboardController::configureSimulation() {
     vehicle_->setInput("wheel_speed_rl", 80.0);
     vehicle_->setInput("wheel_speed_rr", 80.0);
     vehicle_->setInput("brake_pressure", brake_pressure_);
+    vehicle_->setInput("ignition_request", 0.0);
+    vehicle_->setInput("accelerator_pedal", 0.0);
+
+    engine_->setInput("ambient_temperature_c", 25.0);
 
     rain_sensor_->setInput("rain_intensity", rain_intensity_);
     bcm_->setInput("ambient_light_lux", ambient_light_lux_);
@@ -242,6 +269,11 @@ void DashboardController::advanceSimulation() {
     vehicle_->setInput("wheel_speed_rr",
                        wheel_lock_simulation_ ? 10.0 : 80.0);
     vehicle_->setInput("brake_pressure", brake_pressure_);
+    vehicle_->setInput(
+        "ignition_request",
+        engine_ignition_requested_ ? 1.0 : 0.0
+    );
+    vehicle_->setInput("accelerator_pedal", accelerator_pedal_);
 
     // Process source ECUs before CAN transmission.
     vehicle_->process(simulation_time_);
@@ -254,6 +286,7 @@ void DashboardController::advanceSimulation() {
     lighting_->process(simulation_time_);
     bcm_->process(simulation_time_);
     abs_->process(simulation_time_);
+    engine_->process(simulation_time_);
 
     updateDashboard();
 }
@@ -485,6 +518,34 @@ double DashboardController::brakePressureCommand() const {
     return abs_->output("brake_pressure_command");
 }
 
+bool DashboardController::engineIgnitionRequested() const {
+    return engine_ignition_requested_;
+}
+
+double DashboardController::acceleratorPedal() const {
+    return accelerator_pedal_;
+}
+
+bool DashboardController::engineRunning() const {
+    return engine_->output("engine_running") > 0.5;
+}
+
+double DashboardController::engineRpm() const {
+    return engine_->output("engine_rpm");
+}
+
+double DashboardController::throttlePosition() const {
+    return engine_->output("throttle_position");
+}
+
+double DashboardController::engineTemperatureC() const {
+    return engine_->output("engine_temperature_c");
+}
+
+bool DashboardController::engineFault() const {
+    return engine_->output("engine_fault") > 0.5;
+}
+
 bool DashboardController::lowBeamRequested() const {
     return low_beam_requested_;
 }
@@ -574,6 +635,21 @@ void DashboardController::setWheelLockSimulation(bool enabled) {
     if (wheel_lock_simulation_ == enabled) return;
 
     wheel_lock_simulation_ = enabled;
+    updateDashboard();
+}
+
+void DashboardController::setEngineIgnition(bool enabled) {
+    if (engine_ignition_requested_ == enabled) return;
+
+    engine_ignition_requested_ = enabled;
+    updateDashboard();
+}
+
+void DashboardController::setAcceleratorPedal(double value) {
+    const double bounded = std::clamp(value, 0.0, 100.0);
+    if (accelerator_pedal_ == bounded) return;
+
+    accelerator_pedal_ = bounded;
     updateDashboard();
 }
 

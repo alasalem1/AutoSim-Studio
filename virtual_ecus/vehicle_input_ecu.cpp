@@ -18,6 +18,10 @@ VehicleInputECU::VehicleInputECU(EventManager& events)
     // Simulated braking input.
     setInput("brake_pressure", 0.0);
 
+    // Driver powertrain commands.
+    setInput("ignition_request", 0.0);
+    setInput("accelerator_pedal", 0.0);
+
     // Driver lighting commands.
     setInput("low_beam_request", 0.0);
     setInput("left_indicator_request", 0.0);
@@ -31,6 +35,9 @@ VehicleInputECU::VehicleInputECU(EventManager& events)
     setOutput("wheel_speed_rr", 0.0, 0.0);
 
     setOutput("brake_pressure", 0.0, 0.0);
+
+    setOutput("ignition_request", 0.0, 0.0);
+    setOutput("accelerator_pedal", 0.0, 0.0);
 
     setOutput("low_beam_request", 0.0, 0.0);
     setOutput("left_indicator_request", 0.0, 0.0);
@@ -49,6 +56,9 @@ void VehicleInputECU::process(double timestamp) {
     setOutput("wheel_speed_rr", input("wheel_speed_rr"), timestamp);
 
     setOutput("brake_pressure", input("brake_pressure"), timestamp);
+
+    setOutput("ignition_request", input("ignition_request"), timestamp);
+    setOutput("accelerator_pedal", input("accelerator_pedal"), timestamp);
 
     setOutput("low_beam_request", input("low_beam_request"), timestamp);
     setOutput("left_indicator_request", input("left_indicator_request"), timestamp);

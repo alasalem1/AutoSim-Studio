@@ -7,6 +7,7 @@
 #include "can_monitor.hpp"
 #include "ecu_can_network.hpp"
 #include "ecu_manager.hpp"
+#include "engine_control_module.hpp"
 #include "event_manager.hpp"
 #include "lighting_ecu.hpp"
 #include "rain_sensor.hpp"
@@ -48,6 +49,14 @@ class DashboardController : public QObject {
     Q_PROPERTY(bool absActive READ absActive NOTIFY dashboardUpdated)
     Q_PROPERTY(double brakePressureCommand READ brakePressureCommand NOTIFY dashboardUpdated)
 
+    Q_PROPERTY(bool engineIgnitionRequested READ engineIgnitionRequested NOTIFY dashboardUpdated)
+    Q_PROPERTY(double acceleratorPedal READ acceleratorPedal NOTIFY dashboardUpdated)
+    Q_PROPERTY(bool engineRunning READ engineRunning NOTIFY dashboardUpdated)
+    Q_PROPERTY(double engineRpm READ engineRpm NOTIFY dashboardUpdated)
+    Q_PROPERTY(double throttlePosition READ throttlePosition NOTIFY dashboardUpdated)
+    Q_PROPERTY(double engineTemperatureC READ engineTemperatureC NOTIFY dashboardUpdated)
+    Q_PROPERTY(bool engineFault READ engineFault NOTIFY dashboardUpdated)
+
     Q_PROPERTY(bool lowBeamRequested READ lowBeamRequested NOTIFY dashboardUpdated)
     Q_PROPERTY(bool leftIndicatorRequested READ leftIndicatorRequested NOTIFY dashboardUpdated)
     Q_PROPERTY(bool rightIndicatorRequested READ rightIndicatorRequested NOTIFY dashboardUpdated)
@@ -86,6 +95,14 @@ public:
     bool absActive() const;
     double brakePressureCommand() const;
 
+    bool engineIgnitionRequested() const;
+    double acceleratorPedal() const;
+    bool engineRunning() const;
+    double engineRpm() const;
+    double throttlePosition() const;
+    double engineTemperatureC() const;
+    bool engineFault() const;
+
     bool lowBeamRequested() const;
     bool leftIndicatorRequested() const;
     bool rightIndicatorRequested() const;
@@ -108,6 +125,8 @@ public:
     Q_INVOKABLE void setAmbientLightLux(double value);
     Q_INVOKABLE void setBrakePressure(double value);
     Q_INVOKABLE void setWheelLockSimulation(bool enabled);
+    Q_INVOKABLE void setEngineIgnition(bool enabled);
+    Q_INVOKABLE void setAcceleratorPedal(double value);
     Q_INVOKABLE void selectEcu(int id);
 
 signals:
@@ -132,11 +151,14 @@ private:
     RainSensorECU* rain_sensor_ = nullptr;
     BodyControlModule* bcm_ = nullptr;
     ABSECU* abs_ = nullptr;
+    EngineControlModule* engine_ = nullptr;
 
     double rain_intensity_ = 0.0;
     double ambient_light_lux_ = 1000.0;
     double brake_pressure_ = 0.0;
     bool wheel_lock_simulation_ = false;
+    bool engine_ignition_requested_ = false;
+    double accelerator_pedal_ = 0.0;
 
     CanDashboard dashboard_;
     CanDashboardSnapshot snapshot_;
