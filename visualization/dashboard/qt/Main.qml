@@ -756,36 +756,142 @@ ApplicationWindow {
                         text: "ADDITIONAL VEHICLE SYSTEMS"
                     }
 
-                    Repeater {
-                        model: [
-                            "STEERING SYSTEM",
-                            "DOOR CONTROL"
-                        ]
+                    SectionTitle {
+                        text: "STEERING CONTROL MODULE"
+                    }
 
-                        delegate: RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 7
+                    RowLayout {
+                        Layout.fillWidth: true
 
-                            Rectangle {
-                                width: 7
-                                height: 7
-                                radius: 4
-                                color: "#94a3b8"
+                        SmallLabel { text: "STEERING STATUS" }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: Math.abs(dashboardController.steeringAngleDeg) < 0.5
+                                  ? "CENTER"
+                                  : dashboardController.steeringAngleDeg < 0
+                                    ? "LEFT" : "RIGHT"
+                            color: green
+                            font.pixelSize: 9
+                            font.bold: true
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 48
+                        radius: 7
+                        color: "#f6f8fb"
+                        border.color: borderColor
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+
+                            ColumnLayout {
+                                spacing: 2
+
+                                Text {
+                                    text: dashboardController.steeringAngleDeg.toFixed(1) + "°"
+                                    color: navy
+                                    font.pixelSize: 19
+                                    font.bold: true
+                                }
+
+                                Text {
+                                    text: "STEERING ANGLE"
+                                    color: secondary
+                                    font.pixelSize: 8
+                                    font.bold: true
+                                }
                             }
 
-                            Text {
-                                text: modelData
-                                color: "#64748b"
-                                font.pixelSize: 9
-                                Layout.fillWidth: true
-                            }
+                            Item { Layout.fillWidth: true }
 
                             Text {
-                                text: "PLANNED"
-                                color: "#94a3b8"
-                                font.pixelSize: 8
+                                text: Math.round(dashboardController.steeringWheelInput) + " %"
+                                color: navy
+                                font.pixelSize: 15
                                 font.bold: true
                             }
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        SmallLabel { text: "STEERING WHEEL INPUT" }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: "−100% / +100%"
+                            color: secondary
+                            font.pixelSize: 8
+                        }
+                    }
+
+                    Slider {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 20
+                        from: -100
+                        to: 100
+                        stepSize: 1
+                        value: dashboardController.steeringWheelInput
+                        onMoved: dashboardController.setSteeringWheelInput(value)
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        Text {
+                            text: "FULL LEFT"
+                            color: secondary
+                            font.pixelSize: 8
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: "CENTER"
+                            color: secondary
+                            font.pixelSize: 8
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: "FULL RIGHT"
+                            color: secondary
+                            font.pixelSize: 8
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 7
+
+                        Rectangle {
+                            width: 7
+                            height: 7
+                            radius: 4
+                            color: "#94a3b8"
+                        }
+
+                        Text {
+                            text: "DOOR CONTROL"
+                            color: "#64748b"
+                            font.pixelSize: 9
+                            Layout.fillWidth: true
+                        }
+
+                        Text {
+                            text: "PLANNED"
+                            color: "#94a3b8"
+                            font.pixelSize: 8
+                            font.bold: true
                         }
                     }
 
@@ -963,7 +1069,7 @@ ApplicationWindow {
 
                     ListView {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 112
+                        Layout.preferredHeight: 85
                         clip: true
                         spacing: 5
                         model: dashboardController.ecuInventory
@@ -1039,7 +1145,7 @@ ApplicationWindow {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 230
+                        Layout.preferredHeight: 190
                         radius: 8
                         color: "#f7f9fc"
                         border.color: borderColor
@@ -1196,7 +1302,7 @@ ApplicationWindow {
 
                     ListView {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 135
+                        Layout.preferredHeight: 80
                         clip: true
                         spacing: 4
                         model: dashboardController.identifierStats

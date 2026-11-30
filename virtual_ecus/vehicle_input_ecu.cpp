@@ -21,6 +21,7 @@ VehicleInputECU::VehicleInputECU(EventManager& events)
     // Driver powertrain commands.
     setInput("ignition_request", 0.0);
     setInput("accelerator_pedal", 0.0);
+    setInput("steering_wheel_input", 0.0);
 
     // Driver lighting commands.
     setInput("low_beam_request", 0.0);
@@ -38,6 +39,7 @@ VehicleInputECU::VehicleInputECU(EventManager& events)
 
     setOutput("ignition_request", 0.0, 0.0);
     setOutput("accelerator_pedal", 0.0, 0.0);
+    setOutput("steering_wheel_input", 0.0, 0.0);
 
     setOutput("low_beam_request", 0.0, 0.0);
     setOutput("left_indicator_request", 0.0, 0.0);
@@ -59,6 +61,7 @@ void VehicleInputECU::process(double timestamp) {
 
     setOutput("ignition_request", input("ignition_request"), timestamp);
     setOutput("accelerator_pedal", input("accelerator_pedal"), timestamp);
+    setOutput("steering_wheel_input", input("steering_wheel_input"), timestamp);
 
     setOutput("low_beam_request", input("low_beam_request"), timestamp);
     setOutput("left_indicator_request", input("left_indicator_request"), timestamp);

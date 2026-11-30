@@ -110,6 +110,9 @@ void DashboardController::resetSimulation() {
     vehicle_->setInput("ignition_request", 0.0);
     vehicle_->setInput("accelerator_pedal", 0.0);
     engine_->reset(simulation_time_);
+    steering_wheel_input_ = 0.0;
+    vehicle_->setInput("steering_wheel_input", 0.0);
+    steering_->reset(simulation_time_);
 
     updateDashboard();
 }
@@ -133,12 +136,16 @@ void DashboardController::configureSimulation() {
     auto engine = std::make_unique<EngineControlModule>(events_);
     engine_ = engine.get();
 
+    auto steering = std::make_unique<SteeringControlModule>(events_);
+    steering_ = steering.get();
+
     manager_.registerEcu(std::move(vehicle));
     manager_.registerEcu(std::move(lighting));
     manager_.registerEcu(std::move(rain_sensor));
     manager_.registerEcu(std::move(bcm));
     manager_.registerEcu(std::move(abs));
     manager_.registerEcu(std::move(engine));
+    manager_.registerEcu(std::move(steering));
 
     vehicle_->start(0.0);
     lighting_->start(0.0);
@@ -146,6 +153,7 @@ void DashboardController::configureSimulation() {
     bcm_->start(0.0);
     abs_->start(0.0);
     engine_->start(0.0);
+    steering_->start(0.0);
 
     network_ = std::make_unique<EcuCanNetwork>(
         bus_,
@@ -159,6 +167,7 @@ void DashboardController::configureSimulation() {
     network_->registerEcu(1);
     network_->registerEcu(4);
     network_->registerEcu(6);
+    network_->registerEcu(7);
 
     // Vehicle Input ECU -> ABS ECU over CAN.
     network_->addSignalRoute(5, 4, 0x200, "wheel_speed_fl", "wheel_speed_fl");
@@ -177,6 +186,13 @@ void DashboardController::configureSimulation() {
         5, 6, 0x221,
         "accelerator_pedal",
         "accelerator_pedal"
+    );
+
+    // Vehicle Input ECU -> Steering Control Module over CAN.
+    network_->addSignalRoute(
+        5, 7, 0x230,
+        "steering_wheel_input",
+        "steering_wheel_input"
     );
 
     network_->addSignalRoute(
@@ -222,6 +238,7 @@ void DashboardController::configureSimulation() {
     vehicle_->setInput("brake_pressure", brake_pressure_);
     vehicle_->setInput("ignition_request", 0.0);
     vehicle_->setInput("accelerator_pedal", 0.0);
+    vehicle_->setInput("steering_wheel_input", 0.0);
 
     engine_->setInput("ambient_temperature_c", 25.0);
 
@@ -274,6 +291,7 @@ void DashboardController::advanceSimulation() {
         engine_ignition_requested_ ? 1.0 : 0.0
     );
     vehicle_->setInput("accelerator_pedal", accelerator_pedal_);
+    vehicle_->setInput("steering_wheel_input", steering_wheel_input_);
 
     // Process source ECUs before CAN transmission.
     vehicle_->process(simulation_time_);
@@ -287,6 +305,7 @@ void DashboardController::advanceSimulation() {
     bcm_->process(simulation_time_);
     abs_->process(simulation_time_);
     engine_->process(simulation_time_);
+    steering_->process(simulation_time_);
 
     updateDashboard();
 }
@@ -546,6 +565,14 @@ bool DashboardController::engineFault() const {
     return engine_->output("engine_fault") > 0.5;
 }
 
+double DashboardController::steeringWheelInput() const {
+    return steering_wheel_input_;
+}
+
+double DashboardController::steeringAngleDeg() const {
+    return steering_->output("steering_angle_deg");
+}
+
 bool DashboardController::lowBeamRequested() const {
     return low_beam_requested_;
 }
@@ -650,6 +677,14 @@ void DashboardController::setAcceleratorPedal(double value) {
     if (accelerator_pedal_ == bounded) return;
 
     accelerator_pedal_ = bounded;
+    updateDashboard();
+}
+
+void DashboardController::setSteeringWheelInput(double value) {
+    const double bounded = std::clamp(value, -100.0, 100.0);
+    if (steering_wheel_input_ == bounded) return;
+
+    steering_wheel_input_ = bounded;
     updateDashboard();
 }
 
