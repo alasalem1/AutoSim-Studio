@@ -869,29 +869,156 @@ ApplicationWindow {
                         }
                     }
 
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 1
+                        color: borderColor
+                    }
+
+                    SectionTitle {
+                        text: "DOOR CONTROL MODULE"
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        SmallLabel { text: "CENTRAL LOCKING STATUS" }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: dashboardController.allDoorsLocked
+                                  ? "ALL LOCKED"
+                                  : "UNLOCKED / PARTIAL"
+                            color: dashboardController.allDoorsLocked ? green : orange
+                            font.pixelSize: 8
+                            font.bold: true
+                        }
+                    }
+
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 7
 
-                        Rectangle {
-                            width: 7
-                            height: 7
-                            radius: 4
-                            color: "#94a3b8"
-                        }
-
-                        Text {
-                            text: "DOOR CONTROL"
-                            color: "#64748b"
-                            font.pixelSize: 9
+                        Button {
                             Layout.fillWidth: true
+                            Layout.preferredHeight: 32
+                            text: "LOCK ALL"
+                            onClicked: dashboardController.setCentralLock(true)
+
+                            background: Rectangle {
+                                radius: 6
+                                color: "#e8f7ef"
+                                border.color: "#bbebce"
+                            }
+
+                            contentItem: Text {
+                                text: parent.text
+                                color: green
+                                font.pixelSize: 9
+                                font.bold: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
                         }
 
-                        Text {
-                            text: "PLANNED"
-                            color: "#94a3b8"
-                            font.pixelSize: 8
-                            font.bold: true
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 32
+                            text: "UNLOCK ALL"
+                            onClicked: dashboardController.setCentralLock(false)
+
+                            background: Rectangle {
+                                radius: 6
+                                color: "#fff7ed"
+                                border.color: "#fed7aa"
+                            }
+
+                            contentItem: Text {
+                                text: parent.text
+                                color: orange
+                                font.pixelSize: 9
+                                font.bold: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                        }
+                    }
+
+                    Repeater {
+                        model: [
+                            { label: "FRONT LEFT", index: 0 },
+                            { label: "FRONT RIGHT", index: 1 },
+                            { label: "REAR LEFT", index: 2 },
+                            { label: "REAR RIGHT", index: 3 }
+                        ]
+
+                        delegate: RowLayout {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            spacing: 6
+
+                            Text {
+                                text: modelData.label
+                                color: navy
+                                font.pixelSize: 9
+                                font.bold: true
+                                Layout.fillWidth: true
+                            }
+
+                            Text {
+                                text: {
+                                    switch (modelData.index) {
+                                    case 0: return dashboardController.frontLeftDoorLocked ? "LOCKED" : "UNLOCKED"
+                                    case 1: return dashboardController.frontRightDoorLocked ? "LOCKED" : "UNLOCKED"
+                                    case 2: return dashboardController.rearLeftDoorLocked ? "LOCKED" : "UNLOCKED"
+                                    default: return dashboardController.rearRightDoorLocked ? "LOCKED" : "UNLOCKED"
+                                    }
+                                }
+                                color: {
+                                    switch (modelData.index) {
+                                    case 0: return dashboardController.frontLeftDoorLocked ? green : orange
+                                    case 1: return dashboardController.frontRightDoorLocked ? green : orange
+                                    case 2: return dashboardController.rearLeftDoorLocked ? green : orange
+                                    default: return dashboardController.rearRightDoorLocked ? green : orange
+                                    }
+                                }
+                                font.pixelSize: 8
+                                font.bold: true
+                            }
+
+                            Button {
+                                Layout.preferredWidth: 68
+                                Layout.preferredHeight: 27
+
+                                property bool doorLocked: {
+                                    switch (modelData.index) {
+                                    case 0: return dashboardController.frontLeftDoorLocked
+                                    case 1: return dashboardController.frontRightDoorLocked
+                                    case 2: return dashboardController.rearLeftDoorLocked
+                                    default: return dashboardController.rearRightDoorLocked
+                                    }
+                                }
+
+                                text: doorLocked ? "UNLOCK" : "LOCK"
+                                onClicked: dashboardController.setDoorLock(
+                                               modelData.index, !doorLocked)
+
+                                background: Rectangle {
+                                    radius: 5
+                                    color: parent.doorLocked ? "#fff7ed" : "#e8f7ef"
+                                    border.color: parent.doorLocked ? "#fed7aa" : "#bbebce"
+                                }
+
+                                contentItem: Text {
+                                    text: parent.text
+                                    color: parent.doorLocked ? orange : green
+                                    font.pixelSize: 8
+                                    font.bold: true
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                            }
                         }
                     }
 

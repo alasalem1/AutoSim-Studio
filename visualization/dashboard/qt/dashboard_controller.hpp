@@ -9,6 +9,7 @@
 #include "ecu_manager.hpp"
 #include "engine_control_module.hpp"
 #include "steering_control_module.hpp"
+#include "door_control_module.hpp"
 #include "event_manager.hpp"
 #include "lighting_ecu.hpp"
 #include "rain_sensor.hpp"
@@ -60,6 +61,12 @@ class DashboardController : public QObject {
     Q_PROPERTY(double steeringWheelInput READ steeringWheelInput NOTIFY dashboardUpdated)
     Q_PROPERTY(double steeringAngleDeg READ steeringAngleDeg NOTIFY dashboardUpdated)
 
+    Q_PROPERTY(bool frontLeftDoorLocked READ frontLeftDoorLocked NOTIFY dashboardUpdated)
+    Q_PROPERTY(bool frontRightDoorLocked READ frontRightDoorLocked NOTIFY dashboardUpdated)
+    Q_PROPERTY(bool rearLeftDoorLocked READ rearLeftDoorLocked NOTIFY dashboardUpdated)
+    Q_PROPERTY(bool rearRightDoorLocked READ rearRightDoorLocked NOTIFY dashboardUpdated)
+    Q_PROPERTY(bool allDoorsLocked READ allDoorsLocked NOTIFY dashboardUpdated)
+
     Q_PROPERTY(bool lowBeamRequested READ lowBeamRequested NOTIFY dashboardUpdated)
     Q_PROPERTY(bool leftIndicatorRequested READ leftIndicatorRequested NOTIFY dashboardUpdated)
     Q_PROPERTY(bool rightIndicatorRequested READ rightIndicatorRequested NOTIFY dashboardUpdated)
@@ -108,6 +115,12 @@ public:
     double steeringWheelInput() const;
     double steeringAngleDeg() const;
 
+    bool frontLeftDoorLocked() const;
+    bool frontRightDoorLocked() const;
+    bool rearLeftDoorLocked() const;
+    bool rearRightDoorLocked() const;
+    bool allDoorsLocked() const;
+
     bool lowBeamRequested() const;
     bool leftIndicatorRequested() const;
     bool rightIndicatorRequested() const;
@@ -133,6 +146,8 @@ public:
     Q_INVOKABLE void setEngineIgnition(bool enabled);
     Q_INVOKABLE void setAcceleratorPedal(double value);
     Q_INVOKABLE void setSteeringWheelInput(double value);
+    Q_INVOKABLE void setCentralLock(bool locked);
+    Q_INVOKABLE void setDoorLock(int door, bool locked);
     Q_INVOKABLE void selectEcu(int id);
 
 signals:
@@ -159,6 +174,7 @@ private:
     ABSECU* abs_ = nullptr;
     EngineControlModule* engine_ = nullptr;
     SteeringControlModule* steering_ = nullptr;
+    DoorControlModule* doors_ = nullptr;
 
     double rain_intensity_ = 0.0;
     double ambient_light_lux_ = 1000.0;

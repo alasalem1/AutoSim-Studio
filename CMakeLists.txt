@@ -28,6 +28,7 @@ add_library(autosim_core
     virtual_ecus/abs/abs_ecu.cpp
     virtual_ecus/engine/engine_control_module.cpp
     virtual_ecus/steering/steering_control_module.cpp
+    virtual_ecus/doors/door_control_module.cpp
     virtual_ecus/lighting_ecu/lighting_ecu.cpp
     virtual_ecus/rain_sensor/rain_sensor.cpp
     virtual_ecus/vehicle_input_ecu.cpp
@@ -120,6 +121,7 @@ target_include_directories(autosim_core PUBLIC
 target_include_directories(autosim_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus/engine
     ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus/steering
+    ${CMAKE_CURRENT_SOURCE_DIR}/virtual_ecus/doors
 )
 
 add_autosim_test(
@@ -135,6 +137,11 @@ add_autosim_test(
 add_autosim_test(
     test_steering_control_module
     tests/unit/test_steering_control_module.cpp
+)
+
+add_autosim_test(
+    test_door_control_module
+    tests/unit/test_door_control_module.cpp
 )
 
 add_autosim_test(
@@ -235,4 +242,9 @@ add_autosim_test(
 add_autosim_test(
     test_steering_can_integration
     tests/integration/test_steering_can_integration.cpp
+)
+
+add_autosim_test(
+    test_door_can_integration
+    tests/integration/test_door_can_integration.cpp
 )

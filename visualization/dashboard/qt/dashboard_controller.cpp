@@ -113,6 +113,13 @@ void DashboardController::resetSimulation() {
     steering_wheel_input_ = 0.0;
     vehicle_->setInput("steering_wheel_input", 0.0);
     steering_->reset(simulation_time_);
+    doors_->reset(simulation_time_);
+
+    vehicle_->setInput("central_lock_request", -1.0);
+    vehicle_->setInput("door_fl_lock_request", -1.0);
+    vehicle_->setInput("door_fr_lock_request", -1.0);
+    vehicle_->setInput("door_rl_lock_request", -1.0);
+    vehicle_->setInput("door_rr_lock_request", -1.0);
 
     updateDashboard();
 }
@@ -139,6 +146,9 @@ void DashboardController::configureSimulation() {
     auto steering = std::make_unique<SteeringControlModule>(events_);
     steering_ = steering.get();
 
+    auto doors = std::make_unique<DoorControlModule>(events_);
+    doors_ = doors.get();
+
     manager_.registerEcu(std::move(vehicle));
     manager_.registerEcu(std::move(lighting));
     manager_.registerEcu(std::move(rain_sensor));
@@ -146,6 +156,7 @@ void DashboardController::configureSimulation() {
     manager_.registerEcu(std::move(abs));
     manager_.registerEcu(std::move(engine));
     manager_.registerEcu(std::move(steering));
+    manager_.registerEcu(std::move(doors));
 
     vehicle_->start(0.0);
     lighting_->start(0.0);
@@ -154,6 +165,7 @@ void DashboardController::configureSimulation() {
     abs_->start(0.0);
     engine_->start(0.0);
     steering_->start(0.0);
+    doors_->start(0.0);
 
     network_ = std::make_unique<EcuCanNetwork>(
         bus_,
@@ -168,6 +180,7 @@ void DashboardController::configureSimulation() {
     network_->registerEcu(4);
     network_->registerEcu(6);
     network_->registerEcu(7);
+    network_->registerEcu(8);
 
     // Vehicle Input ECU -> ABS ECU over CAN.
     network_->addSignalRoute(5, 4, 0x200, "wheel_speed_fl", "wheel_speed_fl");
@@ -193,6 +206,33 @@ void DashboardController::configureSimulation() {
         5, 7, 0x230,
         "steering_wheel_input",
         "steering_wheel_input"
+    );
+
+    // Vehicle Input ECU -> Door Control Module over CAN.
+    network_->addSignalRoute(
+        5, 8, 0x240,
+        "central_lock_request",
+        "central_lock_request"
+    );
+    network_->addSignalRoute(
+        5, 8, 0x241,
+        "door_fl_lock_request",
+        "door_fl_lock_request"
+    );
+    network_->addSignalRoute(
+        5, 8, 0x242,
+        "door_fr_lock_request",
+        "door_fr_lock_request"
+    );
+    network_->addSignalRoute(
+        5, 8, 0x243,
+        "door_rl_lock_request",
+        "door_rl_lock_request"
+    );
+    network_->addSignalRoute(
+        5, 8, 0x244,
+        "door_rr_lock_request",
+        "door_rr_lock_request"
     );
 
     network_->addSignalRoute(
@@ -306,6 +346,7 @@ void DashboardController::advanceSimulation() {
     abs_->process(simulation_time_);
     engine_->process(simulation_time_);
     steering_->process(simulation_time_);
+    doors_->process(simulation_time_);
 
     updateDashboard();
 }
@@ -573,6 +614,26 @@ double DashboardController::steeringAngleDeg() const {
     return steering_->output("steering_angle_deg");
 }
 
+bool DashboardController::frontLeftDoorLocked() const {
+    return doors_->output("door_fl_locked") > 0.5;
+}
+
+bool DashboardController::frontRightDoorLocked() const {
+    return doors_->output("door_fr_locked") > 0.5;
+}
+
+bool DashboardController::rearLeftDoorLocked() const {
+    return doors_->output("door_rl_locked") > 0.5;
+}
+
+bool DashboardController::rearRightDoorLocked() const {
+    return doors_->output("door_rr_locked") > 0.5;
+}
+
+bool DashboardController::allDoorsLocked() const {
+    return doors_->output("all_doors_locked") > 0.5;
+}
+
 bool DashboardController::lowBeamRequested() const {
     return low_beam_requested_;
 }
@@ -685,6 +746,27 @@ void DashboardController::setSteeringWheelInput(double value) {
     if (steering_wheel_input_ == bounded) return;
 
     steering_wheel_input_ = bounded;
+    updateDashboard();
+}
+
+void DashboardController::setCentralLock(bool locked) {
+    vehicle_->setInput("central_lock_request", locked ? 1.0 : 0.0);
+    updateDashboard();
+}
+
+void DashboardController::setDoorLock(int door, bool locked) {
+    static const char* requests[] = {
+        "door_fl_lock_request",
+        "door_fr_lock_request",
+        "door_rl_lock_request",
+        "door_rr_lock_request"
+    };
+
+    if (door < 0 || door >= 4) {
+        return;
+    }
+
+    vehicle_->setInput(requests[door], locked ? 1.0 : 0.0);
     updateDashboard();
 }
 

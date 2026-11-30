@@ -29,6 +29,13 @@ VehicleInputECU::VehicleInputECU(EventManager& events)
     setInput("right_indicator_request", 0.0);
     setInput("hazard_request", 0.0);
 
+    // One-shot door locking commands. -1 means no command.
+    setInput("central_lock_request", -1.0);
+    setInput("door_fl_lock_request", -1.0);
+    setInput("door_fr_lock_request", -1.0);
+    setInput("door_rl_lock_request", -1.0);
+    setInput("door_rr_lock_request", -1.0);
+
     // Initialize corresponding CAN output signals.
     setOutput("wheel_speed_fl", 0.0, 0.0);
     setOutput("wheel_speed_fr", 0.0, 0.0);
@@ -45,6 +52,12 @@ VehicleInputECU::VehicleInputECU(EventManager& events)
     setOutput("left_indicator_request", 0.0, 0.0);
     setOutput("right_indicator_request", 0.0, 0.0);
     setOutput("hazard_request", 0.0, 0.0);
+
+    setOutput("central_lock_request", -1.0, 0.0);
+    setOutput("door_fl_lock_request", -1.0, 0.0);
+    setOutput("door_fr_lock_request", -1.0, 0.0);
+    setOutput("door_rl_lock_request", -1.0, 0.0);
+    setOutput("door_rr_lock_request", -1.0, 0.0);
 }
 
 void VehicleInputECU::process(double timestamp) {
@@ -67,6 +80,20 @@ void VehicleInputECU::process(double timestamp) {
     setOutput("left_indicator_request", input("left_indicator_request"), timestamp);
     setOutput("right_indicator_request", input("right_indicator_request"), timestamp);
     setOutput("hazard_request", input("hazard_request"), timestamp);
+
+    // Publish door commands once, then consume them.
+    const char* door_commands[] = {
+        "central_lock_request",
+        "door_fl_lock_request",
+        "door_fr_lock_request",
+        "door_rl_lock_request",
+        "door_rr_lock_request"
+    };
+
+    for (const char* command : door_commands) {
+        setOutput(command, input(command), timestamp);
+        setInput(command, -1.0);
+    }
 }
 
 } // namespace autosim
