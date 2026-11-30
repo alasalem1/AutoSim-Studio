@@ -169,6 +169,9 @@ target_link_libraries(can-dashboard-demo
     PRIVATE autosim_core
 )
 
+option(AUTOSIM_BUILD_GUI "Build the Qt Quick dashboard" ON)
+
+if(AUTOSIM_BUILD_GUI)
 # Qt Quick graphical dashboard
 find_package(Qt6 6.2 REQUIRED COMPONENTS Quick Qml Quick3D)
 
@@ -188,13 +191,6 @@ qt_add_qml_module(autosim-gui
         visualization/dashboard/qt/Vehicle3D.qml
 )
 
-qt_add_resources(autosim-gui "vehicle_assets"
-    PREFIX "/vehicles"
-    BASE "${CMAKE_CURRENT_SOURCE_DIR}/assets/vehicles"
-    FILES
-        assets/vehicles/executive-sedan.glb
-)
-
 target_link_libraries(autosim-gui
     PRIVATE
         autosim_core
@@ -202,3 +198,9 @@ target_link_libraries(autosim-gui
         Qt6::Qml
         Qt6::Quick3D
 )
+
+target_compile_definitions(autosim-gui PRIVATE
+    AUTOSIM_VEHICLE_MODEL="${CMAKE_CURRENT_SOURCE_DIR}/assets/vehicles/ghost-sedan.glb"
+)
+
+endif()

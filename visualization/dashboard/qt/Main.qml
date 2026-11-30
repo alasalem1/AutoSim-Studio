@@ -491,6 +491,7 @@ ApplicationWindow {
                         rightIndicatorActive: dashboardController.rightIndicatorActive
 
                         selectedEcuId: dashboardController.selectedEcuId
+                        ecuInventory: dashboardController.ecuInventory
                         canActive: dashboardController.totalFrames > 0
 
                         onEcuSelected: function(id) {

@@ -1,5 +1,7 @@
 # AutoSim Studio
 
+[![CI](https://github.com/alasalem1/AutoSim-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/alasalem1/AutoSim-Studio/actions/workflows/ci.yml)
+
 **Virtual automotive ECU and vehicle network simulation platform.**
 
 AutoSim Studio simulates a vehicle's electronic control units (ECUs) exchanging

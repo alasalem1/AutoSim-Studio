@@ -14,6 +14,19 @@ Item {
 
     signal ecuSelected(int id)
 
+    // Live ECU list from the C++ backend (id, name, state)
+    property var ecuInventory: []
+
+    function stateFor(name) {
+        var info = ecuByName(name)
+        if (!info || info.ecuId === 0)
+            return "NOT REGISTERED"
+        for (var i = 0; i < ecuInventory.length; i++)
+            if (ecuInventory[i].id === info.ecuId)
+                return ecuInventory[i].state
+        return "UNKNOWN"
+    }
+
     // Turn-signal blinking (driven by the left panel buttons)
     property bool blinkOn: false
     Timer {
@@ -172,7 +185,7 @@ Item {
             id: vehicleRoot
             RuntimeLoader {
                 id: vehicleLoader
-                source: "file:///home/ala/projects/AutoSim-Studio/assets/vehicles/ghost-sedan.glb"
+                source: vehicleModelUrl
                 position: Qt.vector3d(0, 0, 0)
                 scale: Qt.vector3d(1, 1, 1)
             }
@@ -580,7 +593,7 @@ Item {
                 font.pixelSize: 10
             }
             Text {
-                text: "CAN BUS: " + (root.canActive ? "ACTIVE" : "IDLE")
+                text: "STATE: " + root.stateFor(root.selectedName) + "\nCAN BUS: " + (root.canActive ? "ACTIVE" : "IDLE")
                 color: root.canActive ? "#00a37f" : "#8a99ab"
                 font.pixelSize: 9
                 font.bold: true

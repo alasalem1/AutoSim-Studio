@@ -19,6 +19,11 @@ int main(int argc, char* argv[]) {
         &controller
     );
 
+    engine.rootContext()->setContextProperty(
+        "vehicleModelUrl",
+        QUrl::fromLocalFile(QStringLiteral(AUTOSIM_VEHICLE_MODEL))
+    );
+
     engine.load(
         QUrl(QStringLiteral(
             "qrc:/AutoSim/Gui/visualization/dashboard/qt/Main.qml"
