@@ -1191,6 +1191,11 @@ ApplicationWindow {
                         leftIndicatorActive: dashboardController.leftIndicatorActive
                         rightIndicatorActive: dashboardController.rightIndicatorActive
 
+                        vehicleSpeedKph: dashboardController.vehicleSpeedKph
+                        steeringAngleDeg: dashboardController.steeringAngleDeg
+                        transmissionPosition: dashboardController.transmissionPosition
+                        simulationRunning: dashboardController.simulationRunning
+
                         selectedEcuId: dashboardController.selectedEcuId
                         ecuInventory: dashboardController.ecuInventory
                         canActive: dashboardController.totalFrames > 0

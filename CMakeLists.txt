@@ -236,7 +236,7 @@ target_link_libraries(autosim-gui
 )
 
 target_compile_definitions(autosim-gui PRIVATE
-    AUTOSIM_VEHICLE_MODEL="${CMAKE_CURRENT_SOURCE_DIR}/assets/vehicles/ghost-sedan.glb"
+    AUTOSIM_VEHICLE_MODEL="${CMAKE_CURRENT_SOURCE_DIR}/assets/vehicles/ghost-sedan-wheels.glb"
 )
 
 endif()

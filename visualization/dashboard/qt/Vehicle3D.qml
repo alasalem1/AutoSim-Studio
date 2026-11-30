@@ -12,10 +12,130 @@ Item {
     property int selectedEcuId: 2
     property bool canActive: false
 
+    // Live vehicle state from DashboardController.
+    property real vehicleSpeedKph: 0
+    property real steeringAngleDeg: 0
+    property int transmissionPosition: 0
+    property bool simulationRunning: false
+
+    // Original wheel nodes imported from the GLB model.
+    property var wheelFrontLeft: null
+    property var wheelFrontRight: null
+    property var wheelRearLeft: null
+    property var wheelRearRight: null
+    property bool wheelNodesReady: false
+
+    property real wheelRotationDeg: 0
+    readonly property real wheelRadiusM: 0.345
+    readonly property bool wheelSpinActive:
+        simulationRunning &&
+        (transmissionPosition === 1 || transmissionPosition === 3) &&
+        vehicleSpeedKph > 0.1
+    readonly property real wheelDirection:
+        transmissionPosition === 1 ? -1 : 1
+
     signal ecuSelected(int id)
 
     // Live ECU list from the C++ backend (id, name, state)
     property var ecuInventory: []
+
+    function findSceneNode(parentNode, targetName) {
+        if (!parentNode || !parentNode.children)
+            return null
+
+        for (var i = 0; i < parentNode.children.length; ++i) {
+            var child = parentNode.children[i]
+
+            if (child.objectName === targetName)
+                return child
+
+            var found = findSceneNode(child, targetName)
+            if (found)
+                return found
+        }
+
+        return null
+    }
+
+    function dumpSceneTree(parentNode, prefix) {
+        if (!parentNode || !parentNode.children)
+            return
+
+        for (var i = 0; i < parentNode.children.length; ++i) {
+            var child = parentNode.children[i]
+            var pos = child.position
+            var rot = child.eulerRotation
+            var childCount = child.children ? child.children.length : 0
+
+            console.log("GLB OBJECT:", prefix,
+                        "objectName:", child.objectName,
+                        "position:", pos ? pos.x + "," + pos.y + "," + pos.z : "N/A",
+                        "euler:", rot ? rot.x + "," + rot.y + "," + rot.z : "N/A",
+                        "source:", child.source !== undefined ? child.source : "N/A",
+                        "children:", childCount)
+
+            dumpSceneTree(child, prefix + "  ")
+        }
+    }
+
+    function findWheelNodeAtPosition(parentNode, x, y, z) {
+        if (!parentNode || !parentNode.children)
+            return null
+
+        for (var i = 0; i < parentNode.children.length; ++i) {
+            var child = parentNode.children[i]
+            var pos = child.position
+
+            if (pos &&
+                pos.x !== undefined &&
+                Math.abs(pos.x - x) < 0.002 &&
+                Math.abs(pos.y - y) < 0.002 &&
+                Math.abs(pos.z - z) < 0.002)
+                return child
+
+            var found = findWheelNodeAtPosition(child, x, y, z)
+            if (found)
+                return found
+        }
+        return null
+    }
+
+    function bindWheelNodes() {
+        wheelFrontLeft = findWheelNodeAtPosition(vehicleLoader,  0.8, 0.34,  1.4)
+        wheelFrontRight = findWheelNodeAtPosition(vehicleLoader, -0.8, 0.34,  1.4)
+        wheelRearLeft = findWheelNodeAtPosition(vehicleLoader,  0.8, 0.34, -1.4)
+        wheelRearRight = findWheelNodeAtPosition(vehicleLoader, -0.8, 0.34, -1.4)
+
+        wheelNodesReady = wheelFrontLeft !== null &&
+                          wheelFrontRight !== null &&
+                          wheelRearLeft !== null &&
+                          wheelRearRight !== null
+
+        console.log("AutoSim wheel binding:",
+                    wheelNodesReady ? "4 wheels connected by position"
+                                    : "wheel nodes not found")
+
+        if (wheelNodesReady)
+            applyWheelTransforms()
+    }
+
+    function applyWheelTransforms() {
+        if (!wheelNodesReady)
+            return
+
+        // All four ghost-sedan wheels share the same local axle orientation.
+        // Rotate around X for rolling; steer only the front axle around Y.
+        wheelFrontLeft.eulerRotation =
+                Qt.vector3d(wheelRotationDeg, steeringAngleDeg, 0)
+        wheelFrontRight.eulerRotation =
+                Qt.vector3d(wheelRotationDeg, steeringAngleDeg, 0)
+        wheelRearLeft.eulerRotation =
+                Qt.vector3d(wheelRotationDeg, 0, 0)
+        wheelRearRight.eulerRotation =
+                Qt.vector3d(wheelRotationDeg, 0, 0)
+    }
+
+    onSteeringAngleDegChanged: applyWheelTransforms()
 
     function stateFor(name) {
         var info = ecuByName(name)
@@ -123,6 +243,29 @@ Item {
         onTriggered: root.tick = root.tick + 1
     }
 
+    // Convert road speed into wheel angular rotation.
+    Timer {
+        interval: 16
+        running: root.wheelNodesReady
+        repeat: true
+
+        onTriggered: {
+            if (!root.wheelSpinActive)
+                return
+
+            var degreesPerSecond =
+                    root.vehicleSpeedKph * 180.0 /
+                    (3.6 * Math.PI * root.wheelRadiusM)
+
+            root.wheelRotationDeg =
+                    (root.wheelRotationDeg +
+                     root.wheelDirection * degreesPerSecond *
+                     interval / 1000.0) % 360
+
+            root.applyWheelTransforms()
+        }
+    }
+
     Rectangle {
         anchors.fill: parent
         radius: 12
@@ -188,6 +331,11 @@ Item {
                 source: vehicleModelUrl
                 position: Qt.vector3d(0, 0, 0)
                 scale: Qt.vector3d(1, 1, 1)
+
+                onStatusChanged: {
+                    if (status === RuntimeLoader.Success)
+                        Qt.callLater(root.bindWheelNodes)
+                }
             }
         }
 
