@@ -10,6 +10,7 @@
 #include "engine_control_module.hpp"
 #include "steering_control_module.hpp"
 #include "door_control_module.hpp"
+#include "transmission_control_module.hpp"
 #include "event_manager.hpp"
 #include "lighting_ecu.hpp"
 #include "rain_sensor.hpp"
@@ -58,6 +59,13 @@ class DashboardController : public QObject {
     Q_PROPERTY(double throttlePosition READ throttlePosition NOTIFY dashboardUpdated)
     Q_PROPERTY(double engineTemperatureC READ engineTemperatureC NOTIFY dashboardUpdated)
     Q_PROPERTY(bool engineFault READ engineFault NOTIFY dashboardUpdated)
+    Q_PROPERTY(int gearSelectorRequest READ gearSelectorRequest NOTIFY dashboardUpdated)
+    Q_PROPERTY(double vehicleSpeedKph READ vehicleSpeedKph NOTIFY dashboardUpdated)
+    Q_PROPERTY(int transmissionPosition READ transmissionPosition NOTIFY dashboardUpdated)
+    Q_PROPERTY(int transmissionGear READ transmissionGear NOTIFY dashboardUpdated)
+    Q_PROPERTY(double transmissionRatio READ transmissionRatio NOTIFY dashboardUpdated)
+    Q_PROPERTY(bool transmissionShiftInProgress READ transmissionShiftInProgress NOTIFY dashboardUpdated)
+    Q_PROPERTY(bool transmissionFault READ transmissionFault NOTIFY dashboardUpdated)
     Q_PROPERTY(double steeringWheelInput READ steeringWheelInput NOTIFY dashboardUpdated)
     Q_PROPERTY(double steeringAngleDeg READ steeringAngleDeg NOTIFY dashboardUpdated)
 
@@ -112,6 +120,13 @@ public:
     double throttlePosition() const;
     double engineTemperatureC() const;
     bool engineFault() const;
+    int gearSelectorRequest() const;
+    double vehicleSpeedKph() const;
+    int transmissionPosition() const;
+    int transmissionGear() const;
+    double transmissionRatio() const;
+    bool transmissionShiftInProgress() const;
+    bool transmissionFault() const;
     double steeringWheelInput() const;
     double steeringAngleDeg() const;
 
@@ -145,6 +160,8 @@ public:
     Q_INVOKABLE void setWheelLockSimulation(bool enabled);
     Q_INVOKABLE void setEngineIgnition(bool enabled);
     Q_INVOKABLE void setAcceleratorPedal(double value);
+    Q_INVOKABLE void setGearSelector(int selector);
+    Q_INVOKABLE void setVehicleSpeedKph(double value);
     Q_INVOKABLE void setSteeringWheelInput(double value);
     Q_INVOKABLE void setCentralLock(bool locked);
     Q_INVOKABLE void setDoorLock(int door, bool locked);
@@ -175,6 +192,7 @@ private:
     EngineControlModule* engine_ = nullptr;
     SteeringControlModule* steering_ = nullptr;
     DoorControlModule* doors_ = nullptr;
+    TransmissionControlModule* transmission_ = nullptr;
 
     double rain_intensity_ = 0.0;
     double ambient_light_lux_ = 1000.0;
@@ -182,6 +200,8 @@ private:
     bool wheel_lock_simulation_ = false;
     bool engine_ignition_requested_ = false;
     double accelerator_pedal_ = 0.0;
+    int gear_selector_request_ = 0;
+    double vehicle_speed_kph_ = 0.0;
     double steering_wheel_input_ = 0.0;
 
     CanDashboard dashboard_;

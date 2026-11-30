@@ -156,7 +156,7 @@ ApplicationWindow {
             // LEFT: SIMULATION AND VEHICLE CONTROLS
             // =================================================
             PanelCard {
-                Layout.preferredWidth: 250
+                Layout.preferredWidth: 320
                 Layout.fillHeight: true
 
                 ScrollView {
@@ -750,6 +750,109 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         height: 1
                         color: borderColor
+                    }
+
+                    SectionTitle {
+                        text: "TRANSMISSION CONTROL MODULE"
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 42
+                            Layout.preferredHeight: 36
+                            text: "P"
+                            checkable: true
+                            checked: dashboardController.gearSelectorRequest === 0
+                            onClicked: dashboardController.setGearSelector(0)
+                        }
+
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 42
+                            Layout.preferredHeight: 36
+                            text: "R"
+                            checkable: true
+                            checked: dashboardController.gearSelectorRequest === 1
+                            onClicked: dashboardController.setGearSelector(1)
+                        }
+
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 42
+                            Layout.preferredHeight: 36
+                            text: "N"
+                            checkable: true
+                            checked: dashboardController.gearSelectorRequest === 2
+                            onClicked: dashboardController.setGearSelector(2)
+                        }
+
+                        Button {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 42
+                            Layout.preferredHeight: 36
+                            text: "D"
+                            checkable: true
+                            checked: dashboardController.gearSelectorRequest === 3
+                            onClicked: dashboardController.setGearSelector(3)
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        SmallLabel { text: "VEHICLE SPEED" }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: Math.round(dashboardController.vehicleSpeedKph) + " km/h"
+                            color: navy
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                    }
+
+                    Slider {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 20
+                        from: 0
+                        to: 160
+                        stepSize: 1
+                        value: dashboardController.vehicleSpeedKph
+                        onMoved: dashboardController.setVehicleSpeedKph(value)
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        SmallLabel {
+                            text: "POSITION: " + ["P", "R", "N", "D"][
+                                Math.max(0, Math.min(3, dashboardController.transmissionPosition))]
+                        }
+
+                        SmallLabel {
+                            text: "GEAR: " + (dashboardController.transmissionGear < 0
+                                              ? "R" : dashboardController.transmissionGear)
+                        }
+
+                        SmallLabel {
+                            text: "RATIO: " + dashboardController.transmissionRatio.toFixed(2)
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: dashboardController.transmissionFault
+                              ? "TRANSMISSION: REQUEST REJECTED"
+                              : "TRANSMISSION: READY"
+                        color: dashboardController.transmissionFault ? "#b91c1c" : green
+                        font.pixelSize: 9
+                        font.bold: true
                     }
 
                     SmallLabel {

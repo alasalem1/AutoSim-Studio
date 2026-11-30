@@ -115,6 +115,12 @@ void DashboardController::resetSimulation() {
     steering_->reset(simulation_time_);
     doors_->reset(simulation_time_);
 
+    gear_selector_request_ = 0;
+    vehicle_speed_kph_ = 0.0;
+    vehicle_->setInput("gear_selector_request", 0.0);
+    vehicle_->setInput("vehicle_speed_kph", 0.0);
+    transmission_->reset(simulation_time_);
+
     vehicle_->setInput("central_lock_request", -1.0);
     vehicle_->setInput("door_fl_lock_request", -1.0);
     vehicle_->setInput("door_fr_lock_request", -1.0);
@@ -149,6 +155,9 @@ void DashboardController::configureSimulation() {
     auto doors = std::make_unique<DoorControlModule>(events_);
     doors_ = doors.get();
 
+    auto transmission = std::make_unique<TransmissionControlModule>(events_);
+    transmission_ = transmission.get();
+
     manager_.registerEcu(std::move(vehicle));
     manager_.registerEcu(std::move(lighting));
     manager_.registerEcu(std::move(rain_sensor));
@@ -157,6 +166,7 @@ void DashboardController::configureSimulation() {
     manager_.registerEcu(std::move(engine));
     manager_.registerEcu(std::move(steering));
     manager_.registerEcu(std::move(doors));
+    manager_.registerEcu(std::move(transmission));
 
     vehicle_->start(0.0);
     lighting_->start(0.0);
@@ -166,6 +176,7 @@ void DashboardController::configureSimulation() {
     engine_->start(0.0);
     steering_->start(0.0);
     doors_->start(0.0);
+    transmission_->start(0.0);
 
     network_ = std::make_unique<EcuCanNetwork>(
         bus_,
@@ -181,6 +192,7 @@ void DashboardController::configureSimulation() {
     network_->registerEcu(6);
     network_->registerEcu(7);
     network_->registerEcu(8);
+    network_->registerEcu(9);
 
     // Vehicle Input ECU -> ABS ECU over CAN.
     network_->addSignalRoute(5, 4, 0x200, "wheel_speed_fl", "wheel_speed_fl");
@@ -235,6 +247,20 @@ void DashboardController::configureSimulation() {
         "door_rr_lock_request"
     );
 
+    // Vehicle Input ECU -> Transmission Control Module over CAN.
+    network_->addSignalRoute(5, 9, 0x250,
+                             "gear_selector_request", "gear_selector_request");
+    network_->addSignalRoute(5, 9, 0x251,
+                             "accelerator_pedal", "accelerator_pedal");
+    network_->addSignalRoute(5, 9, 0x252,
+                             "brake_pressure", "brake_pressure");
+    network_->addSignalRoute(5, 9, 0x253,
+                             "vehicle_speed_kph", "vehicle_speed_kph");
+
+    // Engine Control Module -> Transmission Control Module over CAN.
+    network_->addSignalRoute(6, 9, 0x260, "engine_rpm", "engine_rpm");
+    network_->addSignalRoute(6, 9, 0x261, "engine_running", "engine_running");
+
     network_->addSignalRoute(
         5, 2, 0x210,
         "low_beam_request",
@@ -279,6 +305,8 @@ void DashboardController::configureSimulation() {
     vehicle_->setInput("ignition_request", 0.0);
     vehicle_->setInput("accelerator_pedal", 0.0);
     vehicle_->setInput("steering_wheel_input", 0.0);
+    vehicle_->setInput("gear_selector_request", 0.0);
+    vehicle_->setInput("vehicle_speed_kph", 0.0);
 
     engine_->setInput("ambient_temperature_c", 25.0);
 
@@ -332,6 +360,9 @@ void DashboardController::advanceSimulation() {
     );
     vehicle_->setInput("accelerator_pedal", accelerator_pedal_);
     vehicle_->setInput("steering_wheel_input", steering_wheel_input_);
+    vehicle_->setInput("gear_selector_request",
+                       static_cast<double>(gear_selector_request_));
+    vehicle_->setInput("vehicle_speed_kph", vehicle_speed_kph_);
 
     // Process source ECUs before CAN transmission.
     vehicle_->process(simulation_time_);
@@ -347,6 +378,7 @@ void DashboardController::advanceSimulation() {
     engine_->process(simulation_time_);
     steering_->process(simulation_time_);
     doors_->process(simulation_time_);
+    transmission_->process(simulation_time_);
 
     updateDashboard();
 }
@@ -606,6 +638,34 @@ bool DashboardController::engineFault() const {
     return engine_->output("engine_fault") > 0.5;
 }
 
+int DashboardController::gearSelectorRequest() const {
+    return gear_selector_request_;
+}
+
+double DashboardController::vehicleSpeedKph() const {
+    return vehicle_speed_kph_;
+}
+
+int DashboardController::transmissionPosition() const {
+    return static_cast<int>(transmission_->output("gear_position"));
+}
+
+int DashboardController::transmissionGear() const {
+    return static_cast<int>(transmission_->output("transmission_gear"));
+}
+
+double DashboardController::transmissionRatio() const {
+    return transmission_->output("transmission_ratio");
+}
+
+bool DashboardController::transmissionShiftInProgress() const {
+    return transmission_->output("shift_in_progress") > 0.5;
+}
+
+bool DashboardController::transmissionFault() const {
+    return transmission_->output("transmission_fault") > 0.5;
+}
+
 double DashboardController::steeringWheelInput() const {
     return steering_wheel_input_;
 }
@@ -738,6 +798,22 @@ void DashboardController::setAcceleratorPedal(double value) {
     if (accelerator_pedal_ == bounded) return;
 
     accelerator_pedal_ = bounded;
+    updateDashboard();
+}
+
+void DashboardController::setGearSelector(int selector) {
+    if (selector < 0 || selector > 3) return;
+    if (gear_selector_request_ == selector) return;
+
+    gear_selector_request_ = selector;
+    updateDashboard();
+}
+
+void DashboardController::setVehicleSpeedKph(double value) {
+    const double bounded = std::clamp(value, 0.0, 160.0);
+    if (vehicle_speed_kph_ == bounded) return;
+
+    vehicle_speed_kph_ = bounded;
     updateDashboard();
 }
 
