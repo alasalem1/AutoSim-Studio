@@ -1,5 +1,6 @@
 #pragma once
 
+#include "bcm.hpp"
 #include "can_bus.hpp"
 #include "can_dashboard.hpp"
 #include "can_monitor.hpp"
@@ -7,6 +8,7 @@
 #include "ecu_manager.hpp"
 #include "event_manager.hpp"
 #include "lighting_ecu.hpp"
+#include "rain_sensor.hpp"
 #include "vehicle_input_ecu.hpp"
 
 #include <QObject>
@@ -33,6 +35,11 @@ class DashboardController : public QObject {
     Q_PROPERTY(bool lowBeamActive READ lowBeamActive NOTIFY dashboardUpdated)
     Q_PROPERTY(bool leftIndicatorActive READ leftIndicatorActive NOTIFY dashboardUpdated)
     Q_PROPERTY(bool rightIndicatorActive READ rightIndicatorActive NOTIFY dashboardUpdated)
+
+    Q_PROPERTY(double rainIntensity READ rainIntensity NOTIFY dashboardUpdated)
+    Q_PROPERTY(double ambientLightLux READ ambientLightLux NOTIFY dashboardUpdated)
+    Q_PROPERTY(int wiperLevel READ wiperLevel NOTIFY dashboardUpdated)
+    Q_PROPERTY(bool automaticHeadlightsActive READ automaticHeadlightsActive NOTIFY dashboardUpdated)
 
     Q_PROPERTY(bool lowBeamRequested READ lowBeamRequested NOTIFY dashboardUpdated)
     Q_PROPERTY(bool leftIndicatorRequested READ leftIndicatorRequested NOTIFY dashboardUpdated)
@@ -61,6 +68,11 @@ public:
     bool leftIndicatorActive() const;
     bool rightIndicatorActive() const;
 
+    double rainIntensity() const;
+    double ambientLightLux() const;
+    int wiperLevel() const;
+    bool automaticHeadlightsActive() const;
+
     bool lowBeamRequested() const;
     bool leftIndicatorRequested() const;
     bool rightIndicatorRequested() const;
@@ -79,6 +91,8 @@ public:
     Q_INVOKABLE void setLeftIndicator(bool enabled);
     Q_INVOKABLE void setRightIndicator(bool enabled);
     Q_INVOKABLE void setHazardLights(bool enabled);
+    Q_INVOKABLE void setRainIntensity(double value);
+    Q_INVOKABLE void setAmbientLightLux(double value);
     Q_INVOKABLE void selectEcu(int id);
 
 signals:
@@ -100,6 +114,11 @@ private:
 
     VehicleInputECU* vehicle_ = nullptr;
     LightingECU* lighting_ = nullptr;
+    RainSensorECU* rain_sensor_ = nullptr;
+    BodyControlModule* bcm_ = nullptr;
+
+    double rain_intensity_ = 0.0;
+    double ambient_light_lux_ = 1000.0;
 
     CanDashboard dashboard_;
     CanDashboardSnapshot snapshot_;

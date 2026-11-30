@@ -375,6 +375,108 @@ ApplicationWindow {
                         }
                     }
 
+                    SectionTitle {
+                        text: "WEATHER & VISIBILITY"
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        SmallLabel {
+                            text: "RAIN INTENSITY"
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: Math.round(dashboardController.rainIntensity) + " %"
+                            color: navy
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                    }
+
+                    Slider {
+                        id: rainSlider
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 20
+                        from: 0
+                        to: 100
+                        stepSize: 1
+                        value: dashboardController.rainIntensity
+                        onMoved: dashboardController.setRainIntensity(value)
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        SmallLabel {
+                            text: "AMBIENT LIGHT"
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: Math.round(dashboardController.ambientLightLux) + " lux"
+                            color: navy
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                    }
+
+                    Slider {
+                        id: ambientLightSlider
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 20
+                        from: 0
+                        to: 1000
+                        stepSize: 10
+                        value: dashboardController.ambientLightLux
+                        onMoved: dashboardController.setAmbientLightLux(value)
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 5
+
+                        Text {
+                            text: "WIPERS"
+                            color: secondary
+                            font.pixelSize: 9
+                            font.bold: true
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: ["OFF", "LOW", "MEDIUM", "HIGH"][dashboardController.wiperLevel]
+                            color: dashboardController.wiperLevel > 0 ? blue : secondary
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 5
+
+                        Text {
+                            text: "AUTO HEADLIGHTS"
+                            color: secondary
+                            font.pixelSize: 9
+                            font.bold: true
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: dashboardController.automaticHeadlightsActive ? "ON" : "OFF"
+                            color: dashboardController.automaticHeadlightsActive ? green : secondary
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                    }
+
                     Rectangle {
                         Layout.fillWidth: true
                         height: 1

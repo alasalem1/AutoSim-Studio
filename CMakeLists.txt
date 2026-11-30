@@ -126,6 +126,11 @@ add_autosim_test(
 )
 
 add_autosim_test(
+    test_rain_bcm_can_integration
+    tests/integration/test_rain_bcm_can_integration.cpp
+)
+
+add_autosim_test(
     test_can_frame
     tests/unit/test_can_frame.cpp
 )

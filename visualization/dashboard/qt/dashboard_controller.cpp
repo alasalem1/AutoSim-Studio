@@ -2,6 +2,8 @@
 
 #include <QVariantMap>
 
+#include <algorithm>
+
 #include <iomanip>
 #include <sstream>
 
@@ -89,6 +91,13 @@ void DashboardController::resetSimulation() {
     vehicle_->setInput("right_indicator_request", 0.0);
     vehicle_->setInput("hazard_request", 0.0);
 
+    rain_intensity_ = 0.0;
+    ambient_light_lux_ = 1000.0;
+
+    rain_sensor_->setInput("rain_intensity", rain_intensity_);
+    bcm_->setInput("ambient_light_lux", ambient_light_lux_);
+    bcm_->setInput("rain_intensity", rain_intensity_);
+
     updateDashboard();
 }
 
@@ -99,11 +108,21 @@ void DashboardController::configureSimulation() {
     auto lighting = std::make_unique<LightingECU>(events_);
     lighting_ = lighting.get();
 
+    auto rain_sensor = std::make_unique<RainSensorECU>(events_);
+    rain_sensor_ = rain_sensor.get();
+
+    auto bcm = std::make_unique<BodyControlModule>(1, events_);
+    bcm_ = bcm.get();
+
     manager_.registerEcu(std::move(vehicle));
     manager_.registerEcu(std::move(lighting));
+    manager_.registerEcu(std::move(rain_sensor));
+    manager_.registerEcu(std::move(bcm));
 
     vehicle_->start(0.0);
     lighting_->start(0.0);
+    rain_sensor_->start(0.0);
+    bcm_->start(0.0);
 
     network_ = std::make_unique<EcuCanNetwork>(
         bus_,
@@ -113,6 +132,8 @@ void DashboardController::configureSimulation() {
 
     network_->registerEcu(5);
     network_->registerEcu(2);
+    network_->registerEcu(3);
+    network_->registerEcu(1);
 
     network_->addSignalRoute(
         5, 2, 0x210,
@@ -138,10 +159,20 @@ void DashboardController::configureSimulation() {
         "hazard_request"
     );
 
+    // Rain Sensor ECU -> BCM over CAN.
+    network_->addSignalRoute(
+        3, 1, 0x310,
+        "rain_intensity_measured",
+        "rain_intensity"
+    );
+
     vehicle_->setInput("low_beam_request", 1.0);
     vehicle_->setInput("left_indicator_request", 0.0);
     vehicle_->setInput("right_indicator_request", 0.0);
     vehicle_->setInput("hazard_request", 0.0);
+
+    rain_sensor_->setInput("rain_intensity", rain_intensity_);
+    bcm_->setInput("ambient_light_lux", ambient_light_lux_);
 }
 
 void DashboardController::advanceSimulation() {
@@ -177,9 +208,16 @@ void DashboardController::advanceSimulation() {
 
     // Process the source ECU, transmit CAN frames, then process
     // the receiving Lighting ECU.
+    // Process source ECUs before CAN transmission.
     vehicle_->process(simulation_time_);
+    rain_sensor_->process(simulation_time_);
+
+    // Transfer all ECU signals through the virtual CAN network.
     network_->process(simulation_time_);
+
+    // Process receiving ECUs after CAN reception.
     lighting_->process(simulation_time_);
+    bcm_->process(simulation_time_);
 
     updateDashboard();
 }
@@ -375,6 +413,22 @@ bool DashboardController::rightIndicatorActive() const {
     return lighting_->output("right_indicator_active") > 0.5;
 }
 
+double DashboardController::rainIntensity() const {
+    return rain_intensity_;
+}
+
+double DashboardController::ambientLightLux() const {
+    return ambient_light_lux_;
+}
+
+int DashboardController::wiperLevel() const {
+    return static_cast<int>(bcm_->output("wiper_level"));
+}
+
+bool DashboardController::automaticHeadlightsActive() const {
+    return bcm_->output("headlights_on") > 0.5;
+}
+
 bool DashboardController::lowBeamRequested() const {
     return low_beam_requested_;
 }
@@ -424,6 +478,30 @@ void DashboardController::setHazardLights(bool enabled) {
     }
 
     hazard_lights_requested_ = enabled;
+    updateDashboard();
+}
+
+void DashboardController::setRainIntensity(double value) {
+    const double bounded = std::clamp(value, 0.0, 100.0);
+
+    if (rain_intensity_ == bounded) {
+        return;
+    }
+
+    rain_intensity_ = bounded;
+    rain_sensor_->setInput("rain_intensity", rain_intensity_);
+    updateDashboard();
+}
+
+void DashboardController::setAmbientLightLux(double value) {
+    const double bounded = std::clamp(value, 0.0, 1000.0);
+
+    if (ambient_light_lux_ == bounded) {
+        return;
+    }
+
+    ambient_light_lux_ = bounded;
+    bcm_->setInput("ambient_light_lux", ambient_light_lux_);
     updateDashboard();
 }
 
