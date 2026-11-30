@@ -159,10 +159,19 @@ ApplicationWindow {
                 Layout.preferredWidth: 250
                 Layout.fillHeight: true
 
-                ColumnLayout {
+                ScrollView {
+                    id: leftPanelScrollView
                     anchors.fill: parent
-                    anchors.margins: 15
-                    spacing: 12
+                    clip: true
+                    padding: 15
+                    contentWidth: availableWidth
+                    contentHeight: leftPanelContent.implicitHeight
+                    ScrollBar.vertical.policy: ScrollBar.AsNeeded
+
+                    ColumnLayout {
+                        id: leftPanelContent
+                        width: leftPanelScrollView.availableWidth
+                        spacing: 12
 
                     SectionTitle {
                         text: "SIMULATION CONTROL"
@@ -484,6 +493,103 @@ ApplicationWindow {
                     }
 
                     SectionTitle {
+                        text: "ANTI-LOCK BRAKING SYSTEM"
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        SmallLabel { text: "BRAKE PRESSURE" }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: Math.round(dashboardController.brakePressure) + " %"
+                            color: navy
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                    }
+
+                    Slider {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 20
+                        from: 0
+                        to: 100
+                        stepSize: 1
+                        value: dashboardController.brakePressure
+                        onMoved: dashboardController.setBrakePressure(value)
+                    }
+
+                    Button {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 36
+                        checkable: true
+                        checked: dashboardController.wheelLockSimulation
+                        text: checked ? "WHEEL LOCK SIMULATION: ON"
+                                      : "SIMULATE WHEEL LOCK"
+                        onClicked: dashboardController.setWheelLockSimulation(checked)
+
+                        background: Rectangle {
+                            radius: 7
+                            color: parent.checked ? "#fee2e2" : "#f6f8fb"
+                            border.color: parent.checked ? "#fca5a5" : borderColor
+                        }
+
+                        contentItem: Text {
+                            text: parent.text
+                            color: parent.checked ? "#b91c1c" : secondary
+                            font.pixelSize: 9
+                            font.bold: true
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        SmallLabel { text: "WHEEL LOCK" }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: dashboardController.wheelLockDetected ? "DETECTED" : "NORMAL"
+                            color: dashboardController.wheelLockDetected ? "#dc2626" : green
+                            font.pixelSize: 9
+                            font.bold: true
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 54
+                        radius: 7
+                        color: dashboardController.absActive ? "#fee2e2" : "#e8f7ef"
+                        border.color: dashboardController.absActive ? "#fca5a5" : "#bbebce"
+
+                        Column {
+                            anchors.centerIn: parent
+                            spacing: 3
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: dashboardController.absActive
+                                      ? "ABS INTERVENTION ACTIVE" : "ABS STANDBY"
+                                color: dashboardController.absActive ? "#b91c1c" : green
+                                font.pixelSize: 10
+                                font.bold: true
+                            }
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: "BRAKE COMMAND: " +
+                                      Math.round(dashboardController.brakePressureCommand) + " %"
+                                color: navy
+                                font.pixelSize: 9
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 1
+                        color: borderColor
+                    }
+
+                    SectionTitle {
                         text: "VEHICLE SYSTEMS"
                     }
 
@@ -494,10 +600,8 @@ ApplicationWindow {
                     Repeater {
                         model: [
                             "POWERTRAIN",
-                            "BRAKING SYSTEM",
                             "STEERING SYSTEM",
-                            "DOOR CONTROL",
-                            "WIPER SYSTEM"
+                            "DOOR CONTROL"
                         ]
 
                         delegate: RowLayout {
@@ -534,6 +638,7 @@ ApplicationWindow {
                         color: "#94a3b8"
                         font.pixelSize: 8
                         font.letterSpacing: 0.5
+                    }
                     }
                 }
             }

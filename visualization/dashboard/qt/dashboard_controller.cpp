@@ -98,6 +98,14 @@ void DashboardController::resetSimulation() {
     bcm_->setInput("ambient_light_lux", ambient_light_lux_);
     bcm_->setInput("rain_intensity", rain_intensity_);
 
+    brake_pressure_ = 0.0;
+    wheel_lock_simulation_ = false;
+    vehicle_->setInput("wheel_speed_fl", 80.0);
+    vehicle_->setInput("wheel_speed_fr", 80.0);
+    vehicle_->setInput("wheel_speed_rl", 80.0);
+    vehicle_->setInput("wheel_speed_rr", 80.0);
+    vehicle_->setInput("brake_pressure", brake_pressure_);
+
     updateDashboard();
 }
 
@@ -114,15 +122,20 @@ void DashboardController::configureSimulation() {
     auto bcm = std::make_unique<BodyControlModule>(1, events_);
     bcm_ = bcm.get();
 
+    auto abs = std::make_unique<ABSECU>(events_);
+    abs_ = abs.get();
+
     manager_.registerEcu(std::move(vehicle));
     manager_.registerEcu(std::move(lighting));
     manager_.registerEcu(std::move(rain_sensor));
     manager_.registerEcu(std::move(bcm));
+    manager_.registerEcu(std::move(abs));
 
     vehicle_->start(0.0);
     lighting_->start(0.0);
     rain_sensor_->start(0.0);
     bcm_->start(0.0);
+    abs_->start(0.0);
 
     network_ = std::make_unique<EcuCanNetwork>(
         bus_,
@@ -134,6 +147,14 @@ void DashboardController::configureSimulation() {
     network_->registerEcu(2);
     network_->registerEcu(3);
     network_->registerEcu(1);
+    network_->registerEcu(4);
+
+    // Vehicle Input ECU -> ABS ECU over CAN.
+    network_->addSignalRoute(5, 4, 0x200, "wheel_speed_fl", "wheel_speed_fl");
+    network_->addSignalRoute(5, 4, 0x201, "wheel_speed_fr", "wheel_speed_fr");
+    network_->addSignalRoute(5, 4, 0x202, "wheel_speed_rl", "wheel_speed_rl");
+    network_->addSignalRoute(5, 4, 0x203, "wheel_speed_rr", "wheel_speed_rr");
+    network_->addSignalRoute(5, 4, 0x204, "brake_pressure", "brake_pressure");
 
     network_->addSignalRoute(
         5, 2, 0x210,
@@ -170,6 +191,12 @@ void DashboardController::configureSimulation() {
     vehicle_->setInput("left_indicator_request", 0.0);
     vehicle_->setInput("right_indicator_request", 0.0);
     vehicle_->setInput("hazard_request", 0.0);
+
+    vehicle_->setInput("wheel_speed_fl", 80.0);
+    vehicle_->setInput("wheel_speed_fr", 80.0);
+    vehicle_->setInput("wheel_speed_rl", 80.0);
+    vehicle_->setInput("wheel_speed_rr", 80.0);
+    vehicle_->setInput("brake_pressure", brake_pressure_);
 
     rain_sensor_->setInput("rain_intensity", rain_intensity_);
     bcm_->setInput("ambient_light_lux", ambient_light_lux_);
@@ -208,6 +235,14 @@ void DashboardController::advanceSimulation() {
 
     // Process the source ECU, transmit CAN frames, then process
     // the receiving Lighting ECU.
+    // Generate simulated wheel-speed and braking signals.
+    vehicle_->setInput("wheel_speed_fl", 80.0);
+    vehicle_->setInput("wheel_speed_fr", 80.0);
+    vehicle_->setInput("wheel_speed_rl", 80.0);
+    vehicle_->setInput("wheel_speed_rr",
+                       wheel_lock_simulation_ ? 10.0 : 80.0);
+    vehicle_->setInput("brake_pressure", brake_pressure_);
+
     // Process source ECUs before CAN transmission.
     vehicle_->process(simulation_time_);
     rain_sensor_->process(simulation_time_);
@@ -218,6 +253,7 @@ void DashboardController::advanceSimulation() {
     // Process receiving ECUs after CAN reception.
     lighting_->process(simulation_time_);
     bcm_->process(simulation_time_);
+    abs_->process(simulation_time_);
 
     updateDashboard();
 }
@@ -429,6 +465,26 @@ bool DashboardController::automaticHeadlightsActive() const {
     return bcm_->output("headlights_on") > 0.5;
 }
 
+double DashboardController::brakePressure() const {
+    return brake_pressure_;
+}
+
+bool DashboardController::wheelLockSimulation() const {
+    return wheel_lock_simulation_;
+}
+
+bool DashboardController::wheelLockDetected() const {
+    return abs_->output("wheel_lock_detected") > 0.5;
+}
+
+bool DashboardController::absActive() const {
+    return abs_->output("abs_active") > 0.5;
+}
+
+double DashboardController::brakePressureCommand() const {
+    return abs_->output("brake_pressure_command");
+}
+
 bool DashboardController::lowBeamRequested() const {
     return low_beam_requested_;
 }
@@ -502,6 +558,22 @@ void DashboardController::setAmbientLightLux(double value) {
 
     ambient_light_lux_ = bounded;
     bcm_->setInput("ambient_light_lux", ambient_light_lux_);
+    updateDashboard();
+}
+
+void DashboardController::setBrakePressure(double value) {
+    const double bounded = std::clamp(value, 0.0, 100.0);
+    if (brake_pressure_ == bounded) return;
+
+    brake_pressure_ = bounded;
+    vehicle_->setInput("brake_pressure", brake_pressure_);
+    updateDashboard();
+}
+
+void DashboardController::setWheelLockSimulation(bool enabled) {
+    if (wheel_lock_simulation_ == enabled) return;
+
+    wheel_lock_simulation_ = enabled;
     updateDashboard();
 }
 

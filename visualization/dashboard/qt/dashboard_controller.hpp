@@ -1,5 +1,6 @@
 #pragma once
 
+#include "abs_ecu.hpp"
 #include "bcm.hpp"
 #include "can_bus.hpp"
 #include "can_dashboard.hpp"
@@ -41,6 +42,12 @@ class DashboardController : public QObject {
     Q_PROPERTY(int wiperLevel READ wiperLevel NOTIFY dashboardUpdated)
     Q_PROPERTY(bool automaticHeadlightsActive READ automaticHeadlightsActive NOTIFY dashboardUpdated)
 
+    Q_PROPERTY(double brakePressure READ brakePressure NOTIFY dashboardUpdated)
+    Q_PROPERTY(bool wheelLockSimulation READ wheelLockSimulation NOTIFY dashboardUpdated)
+    Q_PROPERTY(bool wheelLockDetected READ wheelLockDetected NOTIFY dashboardUpdated)
+    Q_PROPERTY(bool absActive READ absActive NOTIFY dashboardUpdated)
+    Q_PROPERTY(double brakePressureCommand READ brakePressureCommand NOTIFY dashboardUpdated)
+
     Q_PROPERTY(bool lowBeamRequested READ lowBeamRequested NOTIFY dashboardUpdated)
     Q_PROPERTY(bool leftIndicatorRequested READ leftIndicatorRequested NOTIFY dashboardUpdated)
     Q_PROPERTY(bool rightIndicatorRequested READ rightIndicatorRequested NOTIFY dashboardUpdated)
@@ -73,6 +80,12 @@ public:
     int wiperLevel() const;
     bool automaticHeadlightsActive() const;
 
+    double brakePressure() const;
+    bool wheelLockSimulation() const;
+    bool wheelLockDetected() const;
+    bool absActive() const;
+    double brakePressureCommand() const;
+
     bool lowBeamRequested() const;
     bool leftIndicatorRequested() const;
     bool rightIndicatorRequested() const;
@@ -93,6 +106,8 @@ public:
     Q_INVOKABLE void setHazardLights(bool enabled);
     Q_INVOKABLE void setRainIntensity(double value);
     Q_INVOKABLE void setAmbientLightLux(double value);
+    Q_INVOKABLE void setBrakePressure(double value);
+    Q_INVOKABLE void setWheelLockSimulation(bool enabled);
     Q_INVOKABLE void selectEcu(int id);
 
 signals:
@@ -116,9 +131,12 @@ private:
     LightingECU* lighting_ = nullptr;
     RainSensorECU* rain_sensor_ = nullptr;
     BodyControlModule* bcm_ = nullptr;
+    ABSECU* abs_ = nullptr;
 
     double rain_intensity_ = 0.0;
     double ambient_light_lux_ = 1000.0;
+    double brake_pressure_ = 0.0;
+    bool wheel_lock_simulation_ = false;
 
     CanDashboard dashboard_;
     CanDashboardSnapshot snapshot_;
